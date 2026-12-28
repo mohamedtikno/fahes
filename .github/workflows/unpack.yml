@@ -2,8 +2,7 @@ name: unpack-fahes
 
 on:
   push:
-    paths:
-      - '*.zip'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,16 +12,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack fahes zip to repo root
+      - name: Fetch and unpack fahes v1.7
         run: |
           set -e
-          if [ ! -f fahes-v7.zip ]; then echo "no zip, nothing to do"; exit 0; fi
           rm -rf /tmp/x
+          if [ ! -f fahes-v7.zip ]; then
+            curl -fL --retry 3 -o fahes-v7.zip "[[file-download-link-WGLZ]]"
+          fi
           unzip -o -q fahes-v7.zip -d /tmp/x
           cp -r /tmp/x/fahes/. .
           rm -f fahes-v7.zip
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "unpack fahes v1.7" || echo "nothing changed"
-          git push
+          git commit -m "fahes v1.7 files" || echo "nothing changed"
+          git push || echo "push skipped"
