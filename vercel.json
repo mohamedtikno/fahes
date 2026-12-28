@@ -2,8 +2,7 @@
   "functions": {
     "api/scan-url.js": { "maxDuration": 60, "includeFiles": "rules.json" },
     "api/sca.js": { "maxDuration": 60, "includeFiles": "rules.json" },
-    "api/review.js": { "maxDuration": 60, "includeFiles": "rules.json" },
-    "api/*.js": { "maxDuration": 30, "includeFiles": "rules.json" }
+    "api/review.js": { "maxDuration": 60, "includeFiles": "rules.json" }
   },
   "headers": [
     {
