@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فاحص — مراجع كود وأمان عربي</title>
+<meta name="description" content="فاحص: يراجع كود مشروعك وروابط موقعك، يطلّع الثغرات والمشاكل، ويجهّز الإصلاح، ويتأكد بعد الإصلاح إن الثغرة قفلت.">
+<meta name="theme-color" content="#0b1210">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232fd6a8'/><text x='32' y='45' font-size='36' text-anchor='middle' fill='%23062018' font-family='sans-serif'>ف</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فاحص">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">ف</div>
+    <div class="brand-text">
+      <h1>فاحص</h1>
+      <p>مراجع كود وأمان: يفحص، يشرح، يجهّز الإصلاح، ويتأكد إن الثغرة قفلت</p>
+    </div>
+  </div>
+  <div class="meta" id="rulesMeta" title="قائمة الفحوصات">جاري تحميل قائمة الفحوصات…</div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="أقسام فاحص">
+  <button class="tab is-on" data-tab="code" role="tab">الكود</button>
+  <button class="tab" data-tab="url" role="tab">رابط</button>
+  <button class="tab" data-tab="apk" role="tab">APK</button>
+  <button class="tab" data-tab="results" role="tab">النتائج <span class="pill" id="navCount" hidden>0</span></button>
+  <button class="tab" data-tab="how" role="tab">إزاي بيشتغل</button>
+</nav>
+
+<main>
+
+  <!-- ============================ الكود ============================ -->
+  <section class="pane" id="pane-code">
+    <section class="card">
+      <div class="card-head">
+        <h2>١) الصق الكود</h2>
+        <span class="hint">ملف واحد أو أكتر</span>
+      </div>
+      <p class="hint">لو عندك أكتر من ملف، ابدأ كل ملف بسطر فيه اسمه:</p>
+      <pre class="snippet" dir="ltr">### index.html
+&lt;h1&gt;أهلاً&lt;/h1&gt;
+### api/review.js
+module.exports = async function (req, res) { … }</pre>
+      <p class="hint">بيشتغل كمان: <code>=== app.js ===</code> أو <code>--- app.js ---</code> أو <code>// file: app.js</code></p>
+      <textarea id="pasteBox" class="codearea" dir="ltr" spellcheck="false" placeholder="الصق الكود هنا… أو اسحب ملفات فوق المنطقة تحت"></textarea>
+      <div class="row">
+        <label class="field grow">
+          <span>اسم الملف لو بتلصق ملف واحد</span>
+          <input id="singleName" value="code.txt" dir="ltr" spellcheck="false">
+        </label>
+        <button class="btn primary" id="addPaste" type="button">ضيف للملفات</button>
+        <button class="btn ghost" id="clearPaste" type="button">امسح اللصق</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>٢) أو ارفع ملفات أو مجلد مشروع</h2>
+        <span class="hint">نصوص بس، أقصى 300 كيلوبايت للملف</span>
+      </div>
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="ارفع ملفات">
+        <strong>اسحب الملفات هنا</strong>
+        <span>أو اضغط للاختيار (كود، إعدادات، README، .env، package.json)</span>
+        <input id="fileInput" type="file" multiple hidden accept=".js,.mjs,.cjs,.ts,.tsx,.jsx,.html,.htm,.css,.json,.py,.php,.rb,.go,.java,.kt,.dart,.cs,.c,.cpp,.h,.sql,.sh,.ps1,.bat,.yml,.yaml,.toml,.ini,.conf,.env,.md,.txt,.xml,.svg">
+      </div>
+      <div class="row wrap">
+        <button class="btn ghost" id="pickFolder" type="button">ارفع مجلد مشروع كامل</button>
+        <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+        <span class="hint">بيتخطى لوحده: node_modules · .git · build · dist · .dart_tool · ملفات القفل · الثنائيات (صور/فيديو/خطوط/أرشيف)</span>
+      </div>
+      <p class="skip" id="skipLine" hidden></p>
+      <p class="hint" id="skipMore" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>٣) الملفات</h2>
+        <span class="hint" id="filesCount">مفيش ملفات</span>
+      </div>
+      <div id="filesList" class="files"></div>
+      <p class="empty" id="filesEmpty">لسه مفيش ملفات. الصق كود أو ارفع ملفات الأول.</p>
+
+      <div class="row wrap scanbar">
+        <label class="switch">
+          <input type="checkbox" id="aiToggle">
+          <span>راجع كمان بالـ AI (مقفول افتراضيًا — الفحص الساكن لوحده شغال)</span>
+        </label>
+        <button class="btn primary" id="scanBtn" type="button">افحص</button>
+        <button class="btn ghost" id="clearFilesBtn" type="button">امسح الكل</button>
+      </div>
+
+      <label class="consent" id="aiConsentRow" hidden>
+        <input type="checkbox" id="aiConsent">
+        <span>أوافق إن محتوى ملف واحد يتبعت لموديل Gemini في كل طلب للمراجعة. من غير الموافقة دي الـ AI مش بيشتغل.</span>
+      </label>
+
+      <div class="progress" id="scanProgress" hidden>
+        <div class="bar"><i id="scanBar"></i></div>
+        <p id="scanProgressText" class="hint"></p>
+      </div>
+
+      <p class="notice">
+        الكود مش بيتخزن على أي سيرفر: كل حاجة في متصفحك. الفحص الساكن شغال دايمًا، ومراجعة الـ AI مقفولة افتراضيًا ومبتشتغلش غير لما توافق صراحةً، وبتبعت ملف واحد في كل طلب.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>٤) إعدادات المشروع</h2>
+        <span class="hint">ملف واحد يتصدّر ويتستورد</span>
+      </div>
+      <p class="hint">نزّل الإعدادات مرة، وفي أي فحص جديد استوردها فتتكرر نفس الاختيارات: مراجعة الـ AI آه/لأ، وحدود الحجم، وقائمة الملفات اللي كانت في الفحص.</p>
+      <div class="row wrap">
+        <button class="btn" id="exportSettings" type="button">نزّل إعدادات المشروع</button>
+        <button class="btn" id="importSettings" type="button">استورد إعدادات</button>
+        <input id="settingsInput" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="settingsLine" hidden></p>
+    </section>
+  </section>
+
+  <!-- ============================ الرابط ============================ -->
+  <section class="pane" id="pane-url" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>افحص رابط موقع</h2>
+        <span class="hint">صفحة عامة + الملفات المرتبطة</span>
+      </div>
+      <label class="field">
+        <span>الرابط</span>
+        <input id="urlInput" dir="ltr" spellcheck="false" placeholder="https://example.com" inputmode="url">
+      </label>
+
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span>الموقع بتاعي أو عندي تصريح بفحصه. الفحص بيقرا الصفحة العامة والملفات المرتبطة بس.</span>
+      </label>
+
+      <label class="consent">
+        <input type="checkbox" id="urlAiConsent">
+        <span>أوافق إن الـ JavaScript الظاهر في الصفحة يتبعت لموديل Gemini للمراجعة (اختياري — مقفول افتراضيًا).</span>
+      </label>
+
+      <div class="row wrap">
+        <button class="btn primary" id="scanUrlBtn" type="button">افحص الرابط</button>
+        <button class="btn ghost" id="rescanUrlBtn" type="button" hidden>أعد فحص الرابط</button>
+      </div>
+      <div class="progress" id="urlProgress" hidden>
+        <div class="bar"><i id="urlBar"></i></div>
+        <p class="hint" id="urlProgressText"></p>
+      </div>
+      <p class="warn" id="urlError" hidden></p>
+      <p class="hint" id="urlResultLine" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>اللي بيتفحص في الرابط</h2></div>
+      <ul class="ticks">
+        <li>هيدرز الأمان: CSP، HSTS، X-Content-Type-Options، X-Frame-Options، Referrer-Policy، Permissions-Policy، COOP</li>
+        <li>HTTPS والتحويل من HTTP، والمحتوى المختلط</li>
+        <li>الكوكيز: Secure / HttpOnly / SameSite / الحجم</li>
+        <li>ملفات حساسة مكشوفة: .env، .git، نسخ احتياطية، .DS_Store، phpinfo، source maps</li>
+        <li>بصمة التقنيات، وأنماط الفورمز (CSRF، كلمة سر في GET، action على http)</li>
+        <li>شهادة TLS: الجهة، تاريخ الانتهاء، مطابقة الاسم، البروتوكول، وسلسلة الثقة</li>
+        <li>DNS: A/AAAA/CNAME/MX/TXT/NS/CAA، وDNSSEC (عن طريق DNS-over-HTTPS)</li>
+        <li>تسجيل النطاق: المسجل، تاريخ التسجيل، تاريخ الانتهاء، وعمر النطاق (RDAP ثم WHOIS)</li>
+        <li>البريد: SPF وDMARC وDKIM لو معلن</li>
+        <li>السيرفر: اسم السيرفر، X-Powered-By، عنوان الـIP، وبلده من بيانات جغرافية عامة</li>
+        <li>ملفات عامة: security.txt، robots.txt، صفحة 404، وأثر أخطاء مكشوف (stack trace) في ردود عامة</li>
+        <li>مراجعة الـ JavaScript الظاهر بالـ AI (اختيارية بموافقتك): XSS وتسريب مفاتيح</li>
+      </ul>
+      <p class="notice">
+        الفحص ده مش اختبار اختراق: مابيجرّبش استغلال، ومابيبعتش أي payload، ومابيمسحش منافذ، ومابيعديش صفحات محتاجة تسجيل دخول.
+        اللي بيحصل: طلبات GET عامة على مسارات ثابتة، استعلامات DNS، واتصال واحد على 443 لقراءة الشهادة، وWHOIS على منفذ 43 كبديل لو RDAP مش متاح.
+        لو الموقع رفض الزيارة أو بطيء، هيتقولك السبب بدل ما تخترع نتيجة.
+      </p>
+    </section>
+  </section>
+
+  <!-- ============================ APK ============================ -->
+  <section class="pane" id="pane-apk" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>افحص APK</h2>
+        <span class="hint">الفحص كله في متصفحك</span>
+      </div>
+      <p class="hint">اختار ملف <code>.apk</code> (حتى 120 م.ب). الملف بيتقرا في متصفحك بس: مفيش رفع لأي سيرفر، ومفيش تخزين للملف، ومفيش أي طلب شبكة لبياناته.</p>
+      <div class="drop" id="apkDropZone" tabindex="0" role="button" aria-label="ارفع ملف APK">
+        <strong>اختار ملف APK</strong>
+        <span>أو اضغط هنا — بيقرا AndroidManifest.xml والتوقيع والمكتبات محليًا</span>
+        <input id="apkInput" type="file" hidden accept=".apk,application/vnd.android.package-archive">
+      </div>
+      <p class="hint" id="apkFileName">لسه مفيش ملف</p>
+      <div class="row wrap scanbar">
+        <button class="btn primary" id="scanApkBtn" type="button">افحص الـ APK</button>
+        <button class="btn ghost" id="clearApkBtn" type="button">امسح</button>
+      </div>
+      <div class="progress" id="apkProgress" hidden>
+        <div class="bar"><i id="apkBar"></i></div>
+        <p class="hint" id="apkProgressText"></p>
+      </div>
+      <p class="warn" id="apkError" hidden></p>
+      <p class="hint" id="apkResultLine" hidden></p>
+      <p class="notice">
+        الفحص ساكن: بيقرا المانيفست والملفات جوه الـ APK، ومابيشغّلش التطبيق ومابيتصلش بأي سيرفر. مفيش أي بيانة من الملف بتطلع من جهازك.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>اللي بيتفحص في الـ APK</h2></div>
+      <ul class="ticks">
+        <li>بيانات التطبيق: package، versionName/versionCode، minSdk/targetSdk/compileSdk</li>
+        <li>إعدادات الخطر: debuggable، allowBackup، usesCleartextTraffic، networkSecurityConfig، testOnly</li>
+        <li>المكوّنات: activities / services / receivers / providers، والمصدَّر منها بدون permission</li>
+        <li>الصلاحيات: كل اللي مطلوبة، مع تمييز الخطرة (كاميرا/موقع/جهات اتصال/ميكروفون/رسائل/ملفات…)</li>
+        <li>التوقيع: APK Signing Block (v2/v3)، وتوقيع v1 في META-INF، وSHA-256 للـ APK كله</li>
+        <li>المكتبات والمتتبعات المعروفة من مسارات الملفات ونصوص classes.dex</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============================ النتائج ============================ -->
+  <section class="pane" id="pane-results" hidden>
+    <p class="empty" id="resEmpty">مفيش نتائج لسه. ابدأ بفحص كود أو رابط أو APK.</p>
+
+    <div id="resBody" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2>الحصيلة</h2>
+          <button class="btn ghost small" id="rescanBtn" type="button">افحص تاني</button>
+        </div>
+        <div class="counts" id="counts"></div>
+        <p class="hint" id="aiLine"></p>
+        <p class="hint" id="urlLine" hidden></p>
+        <p class="verify-line" id="verifyLine" hidden></p>
+      </section>
+
+      <section class="card" id="priorityCard" hidden>
+        <div class="card-head">
+          <h2>أولويات الإصلاح</h2>
+          <span class="hint" id="priorityMeta"></span>
+        </div>
+        <p class="starthere" id="startHere"></p>
+        <ol class="prio" id="prioList"></ol>
+        <p class="hint" id="prioLegend">الترتيب: الخطورة أولًا، وبعدها الثقة، وبعدها المصدر (كود ثم مكتبات ثم رابط). الملاحظات آخر القائمة لأنها مش ثغرات.</p>
+      </section>
+
+      <section class="card" id="depCard" hidden>
+        <div class="card-head">
+          <h2>المكتبات (SCA)</h2>
+          <span class="hint" id="depCount"></span>
+        </div>
+        <p class="hint" id="depLine"></p>
+        <div id="depManifests" class="dep-mans"></div>
+        <div class="row wrap">
+          <button class="btn primary" id="scaBtn" type="button">افحص الثغرات المعروفة (OSV)</button>
+          <span class="hint">بيتبعت اسم المكتبة وإصدارها بس، مفيش كود ولا ملفات.</span>
+        </div>
+        <p class="hint" id="scaLine"></p>
+        <div id="depList" class="dep-list"></div>
+      </section>
+
+      <section class="card" id="domainCard" hidden>
+        <div class="card-head">
+          <h2>نطاق الموقع</h2>
+          <span class="hint" id="domainMeta"></span>
+        </div>
+        <div id="domainList" class="domain"></div>
+      </section>
+
+      <section class="card" id="apkCard" hidden>
+        <div class="card-head">
+          <h2>فحص APK</h2>
+          <span class="hint" id="apkMeta"></span>
+        </div>
+        <div id="apkInfo" class="domain"></div>
+        <div id="apkPerms" class="apk-perms"></div>
+        <div id="apkLibs" class="apk-libs"></div>
+      </section>
+
+      <section class="card">
+        <div class="filters">
+          <label class="field"><span>الخطورة</span>
+            <select id="fSeverity">
+              <option value="">الكل</option>
+              <option value="عالي">عالي</option>
+              <option value="متوسط">متوسط</option>
+              <option value="منخفض">منخفض</option>
+            </select>
+          </label>
+          <label class="field"><span>النوع</span>
+            <select id="fCategory">
+              <option value="">الكل</option>
+              <option value="security">أمان</option>
+              <option value="quality">جودة</option>
+              <option value="note">ملاحظات (مش ثغرات)</option>
+            </select>
+          </label>
+          <label class="field"><span>الحالة</span>
+            <select id="fStatus">
+              <option value="">الكل</option>
+              <option value="open">مفتوحة</option>
+              <option value="fix_ready">مقترح إصلاح جاهز</option>
+              <option value="fixed_verified">مقفولة ومتأكد منها</option>
+              <option value="fixed_unverified">اتعدلت بس محتاجة مراجعة</option>
+            </select>
+          </label>
+          <label class="field"><span>الملف</span><select id="fFile"><option value="">الكل</option></select></label>
+          <label class="field grow"><span>بحث</span><input id="fQuery" placeholder="كلمة في المشكلة أو الإصلاح"></label>
+        </div>
+
+        <div class="verify-card" id="urlVerifyCard" hidden></div>
+        <div class="verify-card" id="urlHeadersCard" hidden></div>
+        <div id="issueList"></div>
+        <p class="empty" id="issuesEmpty" hidden>مفيش نتائج مطابقة للفلتر ده.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>التصدير</h2></div>
+        <div class="row wrap">
+          <button class="btn" id="exportMd" type="button">تقرير كامل (Markdown)</button>
+          <button class="btn" id="exportJson" type="button">تقرير بيانات (JSON)</button>
+          <button class="btn" id="exportZip" type="button">الملفات المعدلة (zip)</button>
+        </div>
+        <p class="hint" id="zipHint"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>سجل الفحص (على جهازك)</h2>
+          <button class="btn ghost small" id="clearHistory" type="button">امسح السجل</button>
+        </div>
+        <p class="hint">آخر عمليات الفحص، محفوظة في متصفحك بس. السجل بيحتفظ بالحصيلة (كام وكام وإمتى) مش بالكود نفسه.</p>
+        <div id="historyList" class="history"></div>
+        <p class="empty" id="historyEmpty">مفيش عمليات فحص متسجّلة لسه.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============================ إزاي بيشتغل ============================ -->
+  <section class="pane" id="pane-how" hidden>
+    <section class="card">
+      <div class="card-head"><h2>الطريقة</h2></div>
+      <ol class="steps">
+        <li><strong>فحص محلي ساكن:</strong> قواعد نمطية في المتصفح على الملفات اللي أنت ضفتها (أسرار، XSS، SQL injection، CSRF، صلاحيات، كشف بيانات، إعدادات غير آمنة، جودة).</li>
+        <li><strong>مراجعة بالـ AI (اختيارية):</strong> مقفولة افتراضيًا، وبتتفعّل بموافقة صريحة منك. ملف واحد في كل طلب، ويرجّع JSON منظم، والأداة بترفض أي رد مش JSON صالح. أي خطأ بيظهر بالعربي ومعاه الخطوة الجاية. لو الـ AI مش راجع، الفحص الساكن بس هو اللي بيظهر.</li>
+        <li><strong>فحص رابط ونطاق:</strong> دالة السيرفر بتجيب الصفحة والملفات المرتبطة وتراجع الهيدرز والكوكيز والفورمز، ومعاها فحص النطاق: DNS وDNSSEC وCAA، شهادة TLS بالتفاصيل، تسجيل النطاق من RDAP/WHOIS، SPF وDMARC وDKIM، بلد الخادم، وsecurity.txt وrobots.txt وصفحة 404 وأثر أخطاء مكشوف — كلها قراءة عامة (GET/DNS) بس.</li>
+        <li><strong>فحص المكتبات (SCA):</strong> بيقرا ملفات الإصدارات (package.json، package-lock.json، requirements.txt، composer.json/lock، pubspec.yaml/lock، go.mod) ويطلع اسم وإصدار كل مكتبة، وبعدين يسأل قاعدة OSV العامة عن الثغرات المعروفة (الاسم والخطر والملخص وأقل إصدار آمن والمرجع). اللي إصداره مفتوح بيتعرض كملاحظة منفصلة، ولو الشبكة مش متاحة بيقول «مش قادر أتحقق دلوقتي» ومش بيخترع.</li>
+        <li><strong>فحص APK (محلي بالكامل):</strong> بيقرا ملف الـ APK في المتصفح من غير رفعه: فهرس ZIP و AndroidManifest.xml الثنائي (AXML) وصلاحياته ومكوّناته المصدَّرة، ووجود توقيع v1 و APK Signing Block (v2/v3)، وبصمة SHA-256 للملف كله، والمكتبات والمتتبعات المعروفة من مسارات الملفات ونصوص classes.dex. الشهادة نفسها وصحتها «محتاجة مراجعة» لأن الأداة مابتفكّهاش ولا بتتحقق من سلسلتها.</li>
+        <li><strong>أولويات الإصلاح:</strong> كل النتايج (كود + مكتبات + رابط) بتترتب في قائمة واحدة: مؤكد-وعالي أولًا، ثم المتوسط، ثم المنخفض، والملاحظات آخر القائمة، ومع كل بند سبب ترتيبه وسطر «ابدأ من هنا».</li>
+        <li><strong>إصلاح بموافقتك:</strong> مفيش أي تعديل أوتوماتيكي. بتشوف الفرق قبل/بعد، بتأكد، وبعدها الأداة بتحفظ نسخة معدلة تنزّلها.</li>
+        <li><strong>دليل ومستوى ثقة لكل نتيجة:</strong> كل نتيجة معاها السطر والمقتطف وسبب الحكم، ومستوى ثقة: <b>مؤكد</b> (الحكم مبني على دليل في السطر)، <b>مرجّح</b> (الشكل بيقول كده ومحتاج تأكيد)، أو <b>مراجعة</b> (الأداة مش متأكدة، فالبند بيتعرض للمراجعة مش كثغرة).</li>
+        <li><strong>تحقق بعد الإصلاح:</strong> الأداة بترجع تفحص الثغرة نفسها على النسخة الجديدة، وبتتأكد إن الكود اتغير في المكان الصح، وإن مفيش نوع ثغرة جديد ظهر.</li>
+        <li><strong>مجلد مشروع كامل:</strong> ترفع المجلد وفيه <code>node_modules</code> و<code>.git</code> وغيرهم، والأداة تتخطى تلقائيًا: مكتبات خارجية، تاريخ الريبو، مخرجات البناء (<code>build</code>، <code>dist</code>، <code>.dart_tool</code>)، ملفات القفل، والملفات الثنائية — وبتقولك إيه اللي اتخطى وليه.</li>
+        <li><strong>تقرير وسجل:</strong> التقرير بنسختين (Markdown للقراية وJSON للبرامج)، وسجل آخر عمليات الفحص محفوظ في متصفحك (الحصيلة بس، مش الكود). و«إعدادات المشروع» ملف واحد تصدّره وتستورده عشان تكرر نفس الاختيارات.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>قائمة الفحوصات</h2></div>
+      <p class="hint" id="rulesInfo"></p>
+      <div class="row wrap">
+        <input id="rulesFilter" class="grow" placeholder="دوّر على فحص… (xss، cookie، csp)">
+      </div>
+      <div id="rulesList" class="rules"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>إزاي تضيف فحص جديد</h2></div>
+      <p>كل الفحوصات في ملف واحد اسمه <code>rules.json</code>. ضيف عنصر في المصفوفة المناسبة وحدّث <code>meta.updatedAt</code>، وبس. المحرك بيقرا الملف ده بس، ومفيش فحص بيتطبق من برّاه.</p>
+      <pre class="snippet" dir="ltr">{
+  "id": "xss-innerhtml", "title": "innerHTML", "category": "security",
+  "severity": "high", "owasp": "A03:2021", "asvs": "V3.2.2",
+  "pattern": "\\.innerHTML\\s*=[^=]", "valueCheck": "assign", "confidence": "confirmed",
+  "rewrite": [{ "pattern": "\\.innerHTML", "replacement": ".textContent" }],
+  "problem": "حقن HTML", "why": "ليه خطر", "fix": "الكود البديل", "evidenceText": "سبب الحكم"
+}</pre>
+      <p class="hint">سطرين كفاية: <code>id</code> + <code>pattern</code> + <code>severity</code> + <code>why</code> + <code>fix</code>، وباقي الحقول اختيارية. القواعد القديمة أو المهجورة بتتشال من الملف، فمفيش فحص شغال بقاعدة مش مكتوبة فيه.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>الحدود (بصراحة)</h2></div>
+      <ul class="ticks">
+        <li>فحص ساكن: مفيش تشغيل كود، ولا محاكي، ولا بناء APK، ولا نشر.</li>
+        <li>مفيش اختبار سلوك وقت التشغيل، ولا فحص للـ API المحمي، ولا اختراق فعلي.</li>
+        <li>مراجعة الـ AI بتقترح وممكن تغلط أو تفوّت مشاكل. مفيش ضمان إنها لقيت كل حاجة.</li>
+        <li>الملفات المضغوطة (minified) الفحص التفصيلي بيتخطاها، والأفضل تفحص الكود المصدري.</li>
+        <li>قواعد الصلاحيات وCSRF على مستوى المشروع: وجود حماية في أي ملف بيقلل الإنذار، فممكن مسار مفرد يفلت.</li>
+        <li>فحص الرابط بيقرا الصفحة العامة والملفات المرتبطة بس، ومابيعديش تسجيل الدخول.</li>
+        <li><strong>مفيش DAST عدائي ومفيش اختبار اختراق:</strong> فاحص مابيبعتش payloads ولا بيحاول يستغل ثغرة، ومفيش PoC تلقائي. اللي على الموقع: GET عام على مسارات ثابتة، DNS، اتصال TLS واحد لقراءة الشهادة، RDAP/WHOIS، واستعلامات عامة لبيانات الـIP.</li>
+        <li>مفيش فحص منافذ ولا مسح مسارات: مسار واحد عشوائي اسمه <code>fahes-not-found-…</code> لاختبار صفحة 404، ومفيش أي بورت غير 443 (و43 لو RDAP مش متاح).</li>
+        <li>SCA بيتبعت لـOSV: اسم الحزمة وإصدارها ونظامها بس. لو OSV مش متاح، الحكم على المكتبات مابيتقالش أصلًا.</li>
+        <li>DNSSEC وSPF وDMARC وCAA: كلها بتتعرض من السجلات العامة زي ما هي؛ غيابها «ملاحظة» مش ثغرة، ولو مش قادر أقراها بتظهر «مش قادر أتحقق».</li>
+        <li>فحص APK ساكن ومحلي بالكامل: الملف مايترفعش لأي سيرفر ومايتخزنش، والفحص بيقرا ZIP و AndroidManifest.xml (AXML) و classes.dex؛ مفيش تشغيل للتطبيق ولا محاكي ولا اتصال شبكة.</li>
+        <li>فحص APK مايقراش شهادة التوقيع ولا بيتحقق من سلسلتها أو هوية الموقّع: بيكشف وجود v1 و APK Signing Block (v2/v3) وبصمة SHA-256 للـ APK، وأي حكم عن الشهادة نفسه «محتاج مراجعة».</li>
+        <li>المكتبات والمتتبعات في الـ APK بتتعرف بأنماط أسماء معروفة في المسارات ونصوص classes.dex، فممكن تفوت مكتبة مخصصة أو متغلفة (obfuscated) — النتيجة «مرصود» مش حكم نهائي.</li>
+        <li>حدود APK: أقصى حجم 120 م.ب، أقصى 30000 مدخل ZIP، مانيفست حتى 8 م.ب، ونصوص dex حتى 24 م.ب؛ وملفات ZIP64 مش مدعومة.</li>
+        <li>نطاق الجذر بيتحدد بقواعد شائعة (co.uk، com.eg، com.br…) مش بقائمة Public Suffix الكاملة، فنطاق زي github.io ممكن يتقرا غلط في حقول البريد/التسجيل.</li>
+        <li>الأداة مش بتعدّل أي حاجة على سيرفرك: الإصلاحات نسخ جاهزة أو نسخ معدلة تنزّلها وتنشرها بنفسك.</li>
+        <li>الأسرار بتتخزن في متغيرات بيئة على الاستضافة، مش في كود الواجهة.</li>
+        <li>تحليل القيمة خطوة واحدة: لو القيمة متغير اتبنى في نفس الملف، المحرك بيتبّع الإسناد؛ اللي مش بيوصله بيتعرض «مراجعة» مش ثغرة.</li>
+        <li>ملفات البيانات (مثل rules.json وpackage-lock.json و*.min.js) مابتاخدش قواعد كود — بيظهر عليها سطر «مش متأكد» بدل إنذار، وقواعد الأسرار لسه بتشتغل عليها.</li>
+        <li>دوال التهريب بتتعرف بالاسم أو بالتعريف المحلي اللي بيستبدل &amp; و &lt;؛ دالة اسمها esc وبتعمل URL-encode هتتحسب تهريب غلط.</li>
+        <li>حد الحجم: <b>32 ك.ب</b> لملف <code>.dart</code> و<b>24 ك.ب</b> لباقي الملفات، وحد السطور 800 لـDart و400 لغيره — ودي إنذارات جودة، مش ثغرات.</li>
+        <li>الرفع بيتخطى المجلدات والملفات اللي مش كود (مكتبات، بناء، أقفال، ثنائيات)، واللي بيتخطى مبيوصلش للمحرك أصلًا. <b>ملف .env</b> لسه بيتفحص لأنه ممكن يكون فيه سر حقيقي.</li>
+        <li>السجل والإعدادات بيتخزّنوا في متصفحك بس (تخزين المتصفح المحلي). مسح بيانات المتصفح بيمسحهم، ومفيش منهم حاجة بتوصل سيرفر.</li>
+        <li>التطبيق بيشتغل أوفلاين (PWA) للصفحة والفحص الساكن؛ فحص الرابط ومراجعة الـ AI محتاجين نت لأنهم على السيرفر.</li>
+      </ul>
+      <p class="hint">تثبيت على الموبايل: افتح الصفحة من اللينك، وبعدها «إضافة للشاشة الرئيسية» — هتشتغل زي تطبيق.</p>
+    </section>
+  </section>
+
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">تطبيق الإصلاح</h3>
+        <p class="hint" id="modalSub"></p>
+      </div>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="diffpanes">
+        <div class="pane-box">
+          <h4>قبل</h4>
+          <pre class="code" id="modalBefore" dir="ltr"></pre>
+        </div>
+        <div class="pane-box">
+          <h4>بعد (تقدر تعدّله)</h4>
+          <textarea id="modalAfter" class="codearea small" dir="ltr" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <h4 class="diff-title">الفرق</h4>
+      <pre class="diff" id="modalDiff" dir="ltr"></pre>
+      <p class="warn" id="modalWarn" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="modalCancel" type="button">إلغاء</button>
+      <button class="btn primary" id="modalApply" type="button">طبّق وافحص تاني</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

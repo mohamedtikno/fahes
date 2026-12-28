@@ -1,0 +1,1760 @@
+{
+  "meta": {
+    "name": "قائمة فحوصات فاحص",
+    "version": "2026.12.7",
+    "updatedAt": "2026-12-28",
+    "language": "ar",
+    "standards": [
+      {
+        "name": "OWASP Top 10",
+        "version": "2021",
+        "url": "https://owasp.org/Top10/"
+      },
+      {
+        "name": "OWASP ASVS",
+        "version": "5.0.0 (مايو 2025)",
+        "url": "https://asvs.owasp.org/"
+      },
+      {
+        "name": "OWASP Secure Headers Project",
+        "version": "مستمر",
+        "url": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "name": "MDN HTTP headers / Set-Cookie",
+        "version": "مستمر",
+        "url": "https://developer.mozilla.org/docs/Web/HTTP/Headers"
+      },
+      {
+        "name": "OSV / GHSA (ثغرات المكتبات)",
+        "version": "العامة (api.osv.dev)",
+        "url": "https://osv.dev/"
+      },
+      {
+        "name": "RFC 9116 (security.txt)",
+        "version": "2022",
+        "url": "https://www.rfc-editor.org/rfc/rfc9116"
+      },
+      {
+        "name": "RFC 7208 (SPF)",
+        "version": "2014",
+        "url": "https://www.rfc-editor.org/rfc/rfc7208"
+      },
+      {
+        "name": "RFC 7489 (DMARC)",
+        "version": "2015",
+        "url": "https://www.rfc-editor.org/rfc/rfc7489"
+      },
+      {
+        "name": "RFC 8659 (CAA)",
+        "version": "2019",
+        "url": "https://www.rfc-editor.org/rfc/rfc8659"
+      }
+    ],
+    "howToAdd": "ضيف عنصر جديد في المصفوفة المناسبة (codeRules أو fileChecks أو projectRules أو urlRules.headers/cookies/paths/forms/transport/tls/domain/email/http) بنفس الحقول، وحدّث updatedAt. سطرين كفاية: id + pattern + severity + why + fix. المحرك بيقرا الملف ده بس، ومفيش فحص بيتطبق من برّاه. قواعد urlRules.tls/domain/email/http بتتنفّذ من api/_domains.js (قراءة عامة: DNS/TLS/RDAP/WHOIS/GET)، وكل قاعدة ليها confidence وnote لو مش ثغرة.",
+    "notes": "الربط بالمعايير على مستوى الفصل/البند القريب، مش مطابقة حرفية لكل متطلب. القائمة دي بتتحدث يدويًا، وتاريخ آخر تحديث ظاهر في الواجهة والتقرير.",
+    "precision": "v1.6: المصادر بقت تلاتة (كود + مكتبات + رابط) بتترتب في لوحة أولويات واحدة. فحص المكتبات (SCA) بيقرا المانيفستات وملفات القفل ويسأل قاعدة OSV العامة، والخطورة بتتاخد من المصدر أو من متجه CVSS اللي المصدر ناشره، ولو المصدر مذكرش درجة الحكم بيبقى «مراجعة». فحص النطاق (DNS/DNSSEC/CAA/TLS/WHOIS/SPF/DMARC/DKIM/404/security.txt/robots) قراءة عامة بس، وكل حقل مش مقروء بيتعرض «مش قادر أتحقق» مش تخمين. v1.4: حد الحجم لملفات .dart بقى 32 ك.ب (شاشات Flutter أطول بطبيعتها)، وباقي الملفات 24 ك.ب زي ما هو. v1.3: كل قاعدة ليها مستوى ثقة (confirmed / likely / review). v1.2: عائلة innerHTML بتفهم التهريب والدوال المحلية، وnet-no-try بيفهم try/catch والمستدعي.",
+    "apk": {
+      "enabled": true,
+      "local": "الفحص كله في المتصفح: الملف مايترفعش لأي سيرفر ومايتخزنش، ومفيش أي طلب شبكة لبيانات الملف.",
+      "limits": {
+        "maxBytes": 125829120,
+        "maxEntries": 30000,
+        "maxManifestBytes": 8388608,
+        "maxDexBytes": 25165824,
+        "playMinTargetSdk": 36
+      },
+      "checks": [
+        "apk-debuggable", "apk-allowbackup", "apk-cleartext", "apk-cleartext-old-sdk",
+        "apk-target-sdk", "apk-testonly", "apk-test-artifacts",
+        "apk-exported-activity", "apk-exported-service", "apk-exported-receiver", "apk-exported-provider",
+        "apk-dangerous-permission", "apk-special-permission",
+        "apk-unsigned", "apk-signature-v1-only", "apk-signature-unknown", "apk-signature-malformed",
+        "apk-manifest-unreadable"
+      ],
+      "certificate": "فاحص بيكشف وجود توقيع v1 و APK Signing Block (v2/v3) وبصمة SHA-256 بس؛ أي حكم عن صحة الشهادة أو هوية الموقّع «محتاج مراجعة».",
+      "libraries": "أنماط معروفة من مسارات ZIP ونصوص classes.dex — نتيجة «مرصود» مش حكم نهائي.",
+      "network": "مفيش أي طلب شبكة."
+    },
+    "sca": {
+      "enabled": true,
+      "source": "OSV العامة (https://api.osv.dev/v1/querybatch)",
+      "ecosystems": [
+        "npm",
+        "PyPI",
+        "Packagist",
+        "Pub",
+        "Go"
+      ],
+      "manifests": [
+        "package.json",
+        "package-lock.json",
+        "npm-shrinkwrap.json",
+        "requirements*.txt",
+        "constraints.txt",
+        "composer.json",
+        "composer.lock",
+        "pubspec.yaml",
+        "pubspec.lock",
+        "go.mod"
+      ],
+      "sent": "اسم الحزمة وإصدارها ونظامها بس. مفيش كود ولا مسارات ولا محتوى ملفات بيتبعت.",
+      "unpinned": "المكتبة بإصدار مفتوح (^ ~ any latest git path) بتظهر كملاحظة منفصلة ومابنسألش عنها OSV، لأن الحكم على إصدار مش مثبت تخمين.",
+      "network": "لو OSV مش متاح: سطر «مش قادر أتحقق دلوقتي» ومفيش أي نتيجة مخترعة."
+    },
+    "dast": {
+      "enabled": "قراءة عامة غير تدخّلية",
+      "get": [
+        "الصفحة",
+        "/.well-known/security.txt",
+        "/security.txt",
+        "/robots.txt",
+        "مسار عشوائي لاختبار 404",
+        "ملفات حساسة معروفة (قايمة rules.urlRules.paths)"
+      ],
+      "network": [
+        "DNS",
+        "DNS-over-HTTPS (DNSSEC)",
+        "TLS على 443 (قراءة شهادة بس)",
+        "RDAP على 443",
+        "WHOIS على 43 كبديل"
+      ],
+      "notDoing": "مفيش payloads، مفيش محاولة استغلال، مفيش فحص منافذ، مفيش fuzzing، مفيش PoC تلقائي، ومفيش اختبار اختراق."
+    },
+    "selfExemptions": [
+      {
+        "rule": "config-tls-off",
+        "path": "api/_tlscert.js",
+        "why": "قارئ شهادة TLS في فاحص: اتصال قراءة للشهادة بس، مفيش بيانات بتتبعت، والحكم على الثقة من authorizationError."
+      }
+    ]
+  },
+  "codeRules": [
+    {
+      "id": "secret-private-key",
+      "title": "مفتاح خاص مكتوب في الكود",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V11 (Cryptography) / V13 (Configuration)",
+      "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+      "problem": "مفتاح خاص (private key) جوّه الكود",
+      "why": "المفتاح ده بيوقّع أو بيفك تشفير. أي حد يوصله يقدر ينتحل هوية السيرفر أو يفك البيانات. ولما يتحفظ في الريبو بيفضل في التاريخ حتى بعد الحذف.",
+      "fix": "امسح المفتاح من الكود ومن تاريخ الريبو (BFG أو git filter-repo)، واعمله rotate فورًا، وحطه في مدير أسرار أو متغير بيئة على السيرفر.",
+      "confidence": "confirmed",
+      "evidenceText": "السطر فيه ترويسة مفتاح خاص حقيقية (BEGIN PRIVATE KEY). النمط ده مش بيطلع على أمثلة أو قوالب."
+    },
+    {
+      "id": "secret-google-api-key",
+      "title": "مفتاح Google API",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\bAIza[0-9A-Za-z_\\-]{30,}\\b",
+      "maskMatch": true,
+      "problem": "مفتاح Google API مكتوب في الكود",
+      "why": "المفتاح ده بيتحسب على حسابك. لو ظهر في كود متصفح أو ريبو عام، أي حد يقدر يستخدم حصتك أو يفتح خدمات مدفوعة باسمك.",
+      "fix": "انقله لمتغير بيئة على السيرفر: process.env.GEMINI_API_KEY. ولو المفتاح كان في كود متصفح، اعمله rotate من Google Cloud Console وحدد له قيود (HTTP referrers / API restrictions).",
+      "confidence": "confirmed",
+      "evidenceText": "المقدمة الثابتة AIza + 30 حرف على الأقل، يعني مفتاح Google حقيقي مش مثال."
+    },
+    {
+      "id": "secret-openai-key",
+      "title": "مفتاح OpenAI",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\bsk-[A-Za-z0-9_\\-]{20,}\\b",
+      "maskMatch": true,
+      "problem": "مفتاح OpenAI مكتوب في الكود",
+      "why": "أي حد ياخده بيستخدم حسابك ويستهلك رصيدك، وممكن يوصله لفواتير كبيرة قبل ما تلاحظ.",
+      "fix": "امسح المفتاح واعمله rotate من لوحة OpenAI، وخلّي النداء من دالة سيرفر بتقرا process.env.OPENAI_API_KEY.",
+      "confidence": "confirmed",
+      "evidenceText": "المقدمة الثابتة sk- + 20 حرف على الأقل، يعني مفتاح OpenAI حقيقي مش مثال."
+    },
+    {
+      "id": "secret-aws-key",
+      "title": "مفتاح AWS",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b",
+      "maskMatch": true,
+      "problem": "Access key ID بتاع AWS مكتوب في الكود",
+      "why": "مفاتيح AWS بتفتح موارد بتتكلف فلوس (EC2، S3، Lambda). السرقة هنا من أغلى الأنواع، وبتتنفذ في دقايق.",
+      "fix": "اعمل تعطيل للمفتاح من IAM فورًا، واعمل مفتاح جديد بدور محدود، واستخدم IAM Role أو متغيرات بيئة، وشغّل كشف الأسرار في الريبو.",
+      "confidence": "confirmed",
+      "evidenceText": "المقدمة الثابتة AKIA + 16 حرف كبير/رقم، وده شكل access key ID حقيقي مش مثال."
+    },
+    {
+      "id": "secret-github-token",
+      "title": "توكن GitHub",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\bgh[pousr]_[A-Za-z0-9]{20,}\\b",
+      "maskMatch": true,
+      "problem": "توكن GitHub مكتوب في الكود",
+      "why": "التوكن ده بيدخل على الريبوهات (وأحيانًا على الحساب كله). لو اتسرب، حد تاني يقدر يدفع كود أو يقرا مستودعات خاصة.",
+      "fix": "امسح التوكن من GitHub Settings > Developer settings، واعمل واحد جديد بصلاحيات أقل، وحطه في Secrets.",
+      "confidence": "confirmed",
+      "evidenceText": "المقدمة gh[pousr]_ + 20 حرف، وده توكين GitHub حقيقي."
+    },
+    {
+      "id": "secret-telegram-bot",
+      "title": "توكن بوت تيليجرام",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\b\\d{8,10}:AA[A-Za-z0-9_\\-]{30,}\\b",
+      "maskMatch": true,
+      "problem": "توكن بوت تيليجرام مكتوب في الكود",
+      "why": "أي حد عنده التوكن بيبقى هو البوت: يقرا الرسائل ويبعت باسمه.",
+      "fix": "اعمل /revoke في BotFather واستخرج توكن جديد، وحطه في متغير بيئة على السيرفر.",
+      "confidence": "confirmed",
+      "evidenceText": "شكل توكن بوت تيليجرام (رقم البوت : AA…)."
+    },
+    {
+      "id": "secret-bearer",
+      "title": "توكن Bearer مثبّت",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V9 (Self-contained Tokens)",
+      "pattern": "\\bBearer\\s+[A-Za-z0-9\\-._~+/]{20,}=*",
+      "maskMatch": true,
+      "problem": "توكن Bearer مكتوب في الكود",
+      "why": "التوكن ده بيمثل جلسة أو خدمة كاملة. تسريبه = دخول مباشر باسم صاحبه.",
+      "fix": "انقله لمتغير بيئة، واعمله rotate، وخليه قصير الصلاحية لو هو توكن خدمة.",
+      "confidence": "likely",
+      "evidenceText": "توكن Bearer بطول 20 حرف أو أكتر، يعني مش مثال قصير."
+    },
+    {
+      "id": "secret-jwt",
+      "title": "JWT كامل في الكود",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V9 (Self-contained Tokens)",
+      "pattern": "\\beyJ[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,}",
+      "maskMatch": true,
+      "problem": "توكن JWT كامل مكتوب في الكود أو في مثال",
+      "why": "JWT صالح بيتقرا كجلسة حقيقية لحد ما ينتهي. لو حد لقطه، دخل باسم صاحبه من غير كلمة سر.",
+      "fix": "امسحه، واتأكد إنه مش مفتاح توقيع حقيقي، واعتبر الجلسة دي مسروقة وأبطلها من السيرفر.",
+      "confidence": "confirmed",
+      "evidenceText": "تلات أجزاء base64 مفصولة بنقط — شكل JWT صالح مش مثال."
+    },
+    {
+      "id": "secret-assign",
+      "title": "قيمة سرية في إسناد",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\b[A-Za-z0-9_$]*(?:api[_-]?key|apikey|secret[_-]?key|secret(?:e|s)?|access[_-]?token|auth[_-]?token|private[_-]?key|client[_-]?secret|app[_-]?secret)\\b\\s*[:=]\\s*['\"`]([^'\"`\\s]{10,})['\"`]",
+      "flags": "i",
+      "capture": 1,
+      "ignorePlaceholder": true,
+      "maskMatch": true,
+      "problem": "قيمة سرية (مفتاح/توكن) مكتوبة في الكود مباشرة",
+      "why": "القيمة دي بتتحسب على حسابك أو خدمتك. أي نسخة من الكود (ريبو، build، ملف مشترك) بتسربها، وأي حد يلاقيها يقدر يستخدمها باسمك.",
+      "fix": "اقراها من متغير بيئة: process.env.X (أو os.environ). امسح القيمة من الكود، واعملها rotate عند مزوّد الخدمة.",
+      "minLength": 10,
+      "looksRandom": true,
+      "confidence": "likely",
+      "evidenceText": "اسم المتغير بيدل على سر، والقيمة عشوائية الشكل (طول + خليط حروف/أرقام) — يعني مش قالب placeholder ومش متغير بيئة."
+    },
+    {
+      "id": "secret-password-literal",
+      "title": "كلمة سر مكتوبة",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V6 (Authentication)",
+      "pattern": "(?:password|passwd|pwd)\\s*[:=]\\s*['\"`]([^'\"`\\s]{4,})['\"`]",
+      "flags": "i",
+      "capture": 1,
+      "ignorePlaceholder": true,
+      "maskMatch": true,
+      "problem": "كلمة سر مكتوبة في الكود",
+      "why": "كلمة سر ثابتة في الكود معناها إن كل النسخ بتشترك في نفس السر، ومحدش يقدر يغيرها من غير نشر جديد.",
+      "fix": "حطها في متغير بيئة أو مدير أسرار، وخزّن كلمات سر المستخدمين كـ hash (argon2id أو bcrypt) مش كنص.",
+      "confidence": "likely",
+      "evidenceText": "كلمة السر نص صريح في السطر، مش جاية من متغير بيئة ومش قيمة placeholder."
+    },
+    {
+      "id": "xss-innerhtml",
+      "title": "innerHTML",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V3.2.2 (safe text rendering)",
+      "pattern": "\\.innerHTML\\s*\\+?=\\s*[^=]",
+      "rewrite": [
+        {
+          "pattern": "\\.innerHTML(\\s*\\+?=\\s*)([^=])",
+          "replacement": ".textContent$1$2"
+        }
+      ],
+      "problem": "حقن HTML عبر innerHTML",
+      "why": "لو القيمة جاية من المستخدم أو من API، أي <script> أو onerror بيتنفّذ في متصفح الزائر (XSS) وساعتها يقدر ياخد الكوكيز أو يعمل تصرفات باسمه.",
+      "fix": "لو محتاج نص: textContent. لو محتاج HTML: مرّر القيمة على منظّف (DOMPurify) أو ابنِ العناصر بـ createElement + textContent.\n\nel.textContent = value;",
+      "literalProblem": "innerHTML بقيمة نصية ثابتة (مش ثغرة)",
+      "literalWhy": "القيمة اللي بتتحط هنا نص حرفي مش جاية من مستخدم ولا من API، فمفيش XSS. ده مجرد اقتراح تنظيمي: لو النص مش HTML، textContent أوضح وأسرع وأأمن على المدى الطويل.",
+      "confidence": "confirmed",
+      "valueCheck": "assign"
+    },
+    {
+      "id": "xss-outerhtml",
+      "title": "outerHTML",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V3.2.2 (safe text rendering)",
+      "pattern": "\\.outerHTML\\s*=\\s*[^=]",
+      "problem": "استبدال عنصر عبر outerHTML من نص",
+      "why": "نفس مشكلة innerHTML: أي HTML جاي من برّه بيتفسّر ويتنفّذ.",
+      "fix": "استخدم element.replaceWith(element) مع عناصر مبنية بـ createElement، أو نظّف النص قبل الإدراج.",
+      "confidence": "confirmed",
+      "valueCheck": "assign"
+    },
+    {
+      "id": "xss-document-write",
+      "title": "document.write",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V3.2 (Unintended Content Interpretation)",
+      "pattern": "document\\.write\\s*\\(",
+      "problem": "الكتابة في الصفحة بـ document.write",
+      "why": "بيحقن HTML وقت التحميل، وبيوقف تحسينات المتصفح، ولو النص متغير بيفتح XSS.",
+      "fix": "ابنِ العناصر بـ DOM API (createElement / insertAdjacentElement) بدل document.write.",
+      "confidence": "confirmed",
+      "valueCheck": "call"
+    },
+    {
+      "id": "xss-insertadjacenthtml",
+      "title": "insertAdjacentHTML",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V3.2.2 (safe text rendering)",
+      "pattern": "insertAdjacentHTML\\s*\\(",
+      "problem": "إدراج HTML خام بـ insertAdjacentHTML",
+      "why": "أي وسم جاي من برّه بيتفسّر كـ HTML. نفس باب XSS.",
+      "fix": "استخدم insertAdjacentText للنص، أو نظّف الـ HTML بمنظّف موثوق قبل الإدراج.",
+      "confidence": "confirmed",
+      "valueCheck": "call"
+    },
+    {
+      "id": "xss-react-dangerous",
+      "title": "dangerouslySetInnerHTML",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V3.2.2 (safe text rendering)",
+      "pattern": "dangerouslySetInnerHTML",
+      "problem": "استخدام dangerouslySetInnerHTML في React",
+      "why": "الاسم نفسه تحذير: المحتوى بيتحقن كـ HTML من غير escaping.",
+      "fix": "اعرض النص كـ {value}. لو لازم HTML، مرّره على DOMPurify.sanitize(value) الأول.",
+      "confidence": "likely",
+      "evidenceText": "dangerouslySetInnerHTML موجود في السطر نفسه."
+    },
+    {
+      "id": "xss-jquery-html",
+      "title": "jQuery .html()",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V3.2.2 (safe text rendering)",
+      "pattern": "\\.html\\s*\\(\\s*[A-Za-z_$]",
+      "problem": "إدخال نص متغير بـ jQuery .html()",
+      "why": ".html() بيفسّر النص كـ HTML، فبينفّذ أي وسم جواه.",
+      "fix": "استخدم .text(value) للنص، أو DOMPurify.sanitize(value) لو HTML فعلاً مطلوب.",
+      "confidence": "likely",
+      "evidenceText": ".html() متاخدة من متغير مش نص ثابت، وده بيفسّر النص كـ HTML."
+    },
+    {
+      "id": "sqli-concat",
+      "title": "SQL مبني بجمع نصوص",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V1.2 (Injection Prevention)",
+      "pattern": "(select|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)[^;\\n]*(\\+\\s*[A-Za-z_$]|\\$\\{|%\\s*\\(|\\.format\\s*\\()",
+      "flags": "i",
+      "problem": "استعلام SQL مبني بجمع نصوص (SQL injection)",
+      "why": "لو أي جزء جاي من المستخدم، يقدر يقفل النص ويضيف شرط (OR 1=1) ويقرا أو يعدّل بيانات مش بتاعته.",
+      "fix": "استعلام بمعاملات:\n• Node/sqlite: db.get(\"SELECT * FROM users WHERE id = ?\", [id])\n• Postgres: pool.query(\"SELECT * FROM t WHERE id = $1\", [id])\n• Python: cursor.execute(\"SELECT * FROM t WHERE id = ?\", (id,))\nماتدمجش نص المستخدم في الاستعلام.",
+      "confidence": "likely",
+      "evidenceText": "الاستعلام اتبنى بجمع نص مع متغير أو ${} أو .format، يعني مش بمعاملات (placeholders)."
+    },
+    {
+      "id": "sqli-template-raw",
+      "title": "استعلام فيه متغير",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V1.2 (Injection Prevention)",
+      "pattern": "\\.(raw|query|exec|execute)\\s*\\(\\s*[`'\"][^`'\"]*\\$\\{",
+      "problem": "استعلام SQL فيه متغير مدموج",
+      "why": "أي متغير مدموج في نص الاستعلام بيبقى باب حقن، حتى لو مصدره داخلي.",
+      "fix": "استخدم placeholders (? أو $1) ومرّر القيم في مصفوفة، أو استعلام ORM آمن.",
+      "confidence": "likely",
+      "evidenceText": "نص الاستعلام جواه متغير مدموج (${} أو +)، فمفيش فصل بين الكود والبيانات."
+    },
+    {
+      "id": "cmd-injection",
+      "title": "تنفيذ أوامر نظام",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V1.2 (Injection Prevention)",
+      "pattern": "(?:child_process\\.)?(?:exec|execSync|spawnSync?|system|shell_exec|popen)\\s*\\(\\s*[`'\"][^`'\"]*(?:\\$\\{|\\+)",
+      "problem": "أمر نظام متبني من نص متغير (Command injection)",
+      "why": "لو أي جزء من الأمر جاي من المستخدم، يقدر ينفّذ أمر تاني على السيرفر وده يعني السيطرة الكاملة.",
+      "fix": "ماتبنِش أوامر نصوص. استخدم execFile/spawn مع مصفوفة وسائط (من غير shell)، وتحقق من المدخلات بقائمة مسموحة.",
+      "confidence": "likely",
+      "evidenceText": "أمر النظام اتبنى بنص متغير أو ${}، فالمدخل بيبقى جزء من الأمر."
+    },
+    {
+      "id": "path-traversal",
+      "title": "مسار ملف من الطلب",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "asvs": "V4 (API) / V12 (Secure Communication) / V14 (Data Protection)",
+      "pattern": "(?:readFile|readFileSync|createReadStream|sendFile|download|open)\\s*\\(\\s*(?:req|request)\\.(?:params|query|body)",
+      "problem": "قراءة ملف بمسار جاي من الطلب",
+      "why": "أي حد يبعت ../../etc/passwd أو ../../.env ويقرا ملفات السيرفر (Path traversal).",
+      "fix": "استخدم قائمة أسماء مسموحة (allowlist) أو حلّل المسار بـ path.resolve واتأكد إنه جوّه المجلد المسموح:\nconst full = path.resolve(ROOT, name);\nif (!full.startsWith(ROOT + path.sep)) throw new Error(\"رفض\");",
+      "confidence": "likely",
+      "evidenceText": "مسار الملف جاي من الطلب (req.params/query/body) من غير أي تحقق ظاهر في السطر."
+    },
+    {
+      "id": "eval-usage",
+      "title": "eval",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V1.2 (Injection Prevention)",
+      "pattern": "\\beval\\s*\\(",
+      "problem": "تنفيذ كود من نص عبر eval",
+      "why": "لو النص جاي من المستخدم أو من رد API، ده تنفيذ كود عن بُعد. وحتى لو داخلي، بيكسر حماية CSP.",
+      "fix": "شيل eval: JSON.parse للبيانات، وخريطة دوال (object lookup) لاختيار دالة، ومنطق صريح بدل النص.",
+      "confidence": "confirmed",
+      "evidenceText": "استخدام صريح لـ eval() على نص."
+    },
+    {
+      "id": "new-function",
+      "title": "new Function",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A03:2021 Injection",
+      "asvs": "V1.2 (Injection Prevention)",
+      "pattern": "new\\s+Function\\s*\\(",
+      "problem": "بناء دالة من نص عبر new Function",
+      "why": "زي eval بالظبط: أي نص بيبقى كود. وبيتعطّل مع CSP اللي بيمنع eval.",
+      "fix": "استبدله بدالة ثابتة أو object يربط المفتاح بالتنفيذ.",
+      "confidence": "confirmed",
+      "evidenceText": "بناء دالة جديدة من نص بـ new Function."
+    },
+    {
+      "id": "data-log-secret",
+      "title": "طباعة قيمة حساسة",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A09:2021 Security Logging and Monitoring Failures",
+      "asvs": "V16 (Logging and Error Handling)",
+      "pattern": "console\\.(?:log|info|debug|warn)\\s*\\([^)]*(?:token|password|passwd|secret|api[_-]?key|authorization)",
+      "flags": "i",
+      "problem": "طباعة قيمة حساسة في الـ log",
+      "why": "الـ logs بتتحفظ في الاستضافة وتتقرا من الدعم وأي حد عنده وصول للوحة، فالتوكن بيتسرب برّه الكود.",
+      "fix": "امسح الطباعة أو اطبع حاجة غير حساسة:\nconsole.log(\"auth attempt\", { user: user.id, ok: true });",
+      "confidence": "likely",
+      "evidenceText": "بيطبع قيمة اسمها يدل على سر/توكن في الـ console."
+    },
+    {
+      "id": "data-localstorage-token",
+      "title": "توكن في localStorage",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V3.3 (Cookies) / V7 (Session Management)",
+      "pattern": "localStorage\\.setItem\\s*\\(\\s*['\"`][^'\"`]*(?:token|jwt|password|secret)",
+      "flags": "i",
+      "problem": "تخزين توكن في localStorage",
+      "why": "أي XSS في الصفحة يقدر يقرا localStorage وياخد التوكن. الكوكي بـ HttpOnly مش مقروء من JavaScript.",
+      "fix": "خزّن الجلسة في كوكي HttpOnly + Secure + SameSite=Lax من السيرفر، بدل التوكن في المتصفح.",
+      "confidence": "likely",
+      "evidenceText": "توكن بيتخزن في localStorage، ومتاح لأي سكربت شغال في الصفحة."
+    },
+    {
+      "id": "data-stack-trace",
+      "title": "تفاصيل خطأ للعميل",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "asvs": "V16 (Error Handling)",
+      "pattern": "res\\.(?:json|send)\\s*\\([^)]*(?:\\.stack\\b|\\berror\\b|\\berr\\b)",
+      "flags": "i",
+      "problem": "إرجاع تفاصيل الخطأ للعميل",
+      "why": "الـ stack بيكشف المسارات وأسماء الملفات والمكتبات وإصداراتها، ويسهّل على اللي بيحاول يستغل ثغرة.",
+      "fix": "سجّل التفاصيل على السيرفر وارجع رسالة عامة:\ncatch (e) { console.error(e); res.status(500).json({ error: \"حصل خطأ\" }); }",
+      "confidence": "likely",
+      "evidenceText": "بيبعث error أو stack للعميل بدل رسالة عامة."
+    },
+    {
+      "id": "data-select-password",
+      "title": "قراءة كلمة السر",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "asvs": "V14 (Data Protection)",
+      "pattern": "select\\s+[^;\\n]*\\bpassword\\b[^;\\n]*\\bfrom\\b",
+      "flags": "i",
+      "problem": "قراءة كلمة السر مع بيانات المستخدم",
+      "why": "لو الـ API بيرجّع كائن المستخدم زي ما هو، الهاش (أو كلمة السر) بيطلع للعميل.",
+      "fix": "حدد الأعمدة اللي محتاجها بس (id, email, name)، واستخدم عمود كلمة السر في التحقق بس مش في العرض.",
+      "confidence": "likely",
+      "evidenceText": "الاستعلام بيجيب عمود password مع بيانات المستخدم."
+    },
+    {
+      "id": "config-tls-off",
+      "title": "تعطيل تحقق TLS",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V12 (Secure Communication)",
+      "pattern": "rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED\\s*=?\\s*['\"]?0|verify\\s*=\\s*False|ssl_verify\\s*=\\s*False|checkServerIdentity\\s*:\\s*\\(\\)\\s*=>",
+      "flags": "i",
+      "rewrite": [
+        {
+          "pattern": "false",
+          "replacement": "true"
+        },
+        {
+          "pattern": "False",
+          "replacement": "True"
+        }
+      ],
+      "problem": "تعطيل التحقق من شهادة TLS",
+      "why": "التحقق ده هو اللي بيمنع هجوم الوسيط (MITM). تعطيله بيخلي أي اتصال HTTPS قابل للاعتراض.",
+      "fix": "شيل التعطيل. لو الشهادة مشكلة، صلّح الشهادة أو أضف الـ CA المحلي بشكل صريح بدل تعطيل التحقق كله.",
+      "confidence": "likely",
+      "skipPaths": "api/_tlscert\\.js$",
+      "skipReason": "فاحص نفسه بيقرا الشهادة عن قصد في api/_tlscert.js: اتصال واحد على 443 من غير تحقق، لقراءة تفاصيل شهادة منتهية أو مش مطابقة، وبعدها الاتصال بيتقفل من غير أي طلب. الحكم على الثقة بيتاخد من authorizationError مش من تجاهل التحقق."
+    },
+    {
+      "id": "config-cors-star",
+      "title": "CORS مفتوح",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "asvs": "V3.4.2 (CORS allowlist)",
+      "pattern": "Access-Control-Allow-Origin['\"]?\\s*[:,]\\s*['\"]\\*",
+      "flags": "i",
+      "rewrite": [
+        {
+          "pattern": "\\*",
+          "replacement": "https://app.example.com"
+        }
+      ],
+      "problem": "CORS مفتوح للكل (*)",
+      "why": "أي موقع تاني يقدر يقرا ردود الـ API من متصفح الزائر. مع credentials بتبقى كارثة كاملة.",
+      "fix": "حدد الأصول المسموحة بالاسم:\nres.setHeader(\"Access-Control-Allow-Origin\", \"https://app.example.com\");\nولو مش محتاج CORS، شيله.",
+      "confidence": "confirmed",
+      "evidenceText": "CORS مفتوح بـ * — أي موقع يقدر يقرا الرد."
+    },
+    {
+      "id": "config-jwt-none",
+      "title": "JWT بدون توقيع",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V9 (Self-contained Tokens)",
+      "pattern": "algorithm\\s*:\\s*['\"]none['\"]",
+      "flags": "i",
+      "rewrite": [
+        {
+          "pattern": "['\"]none['\"]",
+          "replacement": "\"HS256\""
+        }
+      ],
+      "problem": "JWT بـ algorithm: none",
+      "why": "ده بيسمح لأي حد يعمل توكن بنفسه من غير توقيع، يعني تجاوز دخول كامل.",
+      "fix": "استخدم HS256 أو RS256، وحدد الخوارزمية صراحةً وقت التحقق:\njwt.verify(token, secret, { algorithms: [\"HS256\"] });",
+      "confidence": "confirmed",
+      "evidenceText": "الخوارزمية none في JWT معناها توقيع مفيش."
+    },
+    {
+      "id": "config-cookie-httponly",
+      "title": "كوكي من غير HttpOnly",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V3.3 (Cookies) / V7 (Session Management)",
+      "pattern": "httpOnly\\s*:\\s*false",
+      "flags": "i",
+      "rewrite": [
+        {
+          "pattern": "httpOnly(\\s*:\\s*)false",
+          "replacement": "httpOnly$1true"
+        }
+      ],
+      "problem": "كوكي من غير HttpOnly",
+      "why": "كوكي الجلسة بيبقى مقروء من JavaScript، فأي XSS ياخده بسهولة.",
+      "fix": "خلي httpOnly: true في إعدادات الكوكي.",
+      "confidence": "likely"
+    },
+    {
+      "id": "config-cookie-secure",
+      "title": "كوكي من غير Secure",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "asvs": "V3.3 (Cookies)",
+      "pattern": "\\bsecure\\s*:\\s*false",
+      "flags": "i",
+      "rewrite": [
+        {
+          "pattern": "secure(\\s*:\\s*)false",
+          "replacement": "secure$1true"
+        }
+      ],
+      "problem": "كوكي من غير Secure",
+      "why": "الكوكي هيتنقل على HTTP كمان، وممكن يتقرا على شبكة غير مشفرة.",
+      "fix": "خلي secure: true (والموقع على HTTPS).",
+      "confidence": "likely"
+    },
+    {
+      "id": "config-samesite-none",
+      "title": "كوكي SameSite=None",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "asvs": "V3.3 (Cookies) / V3.5 (Origin separation)",
+      "pattern": "sameSite\\s*:\\s*['\"]none['\"]",
+      "flags": "i",
+      "rewrite": [
+        {
+          "pattern": "['\"]none['\"]",
+          "replacement": "\"Lax\""
+        }
+      ],
+      "problem": "كوكي SameSite=None",
+      "why": "بيخلي الكوكي يتبعت مع طلبات من مواقع تانية، وده يفتح باب CSRF.",
+      "fix": "خلي SameSite=Lax (أو Strict للجلسات الحساسة)، ولو لازم None خلّي Secure ومتحقق من Origin.",
+      "confidence": "likely"
+    },
+    {
+      "id": "config-debug-true",
+      "title": "وضع debug",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "asvs": "V13 (Configuration)",
+      "pattern": "\\bdebug\\s*[:=]\\s*(?:true|True|1)\\b",
+      "rewrite": [
+        {
+          "pattern": "true|True|1",
+          "replacement": "false"
+        }
+      ],
+      "problem": "وضع التطوير (debug) شغال",
+      "why": "بيظهر تفاصيل أخطاء وبيانات داخلية للزوار، وأحيانًا بيفتح أدوات تطوير.",
+      "fix": "اقراها من متغير بيئة وخليها false في الإنتاج:\ndebug = process.env.DEBUG === \"true\"",
+      "confidence": "confirmed",
+      "evidenceText": "وضع التصحيح مفتوح بقيمة صريحة."
+    },
+    {
+      "id": "http-url",
+      "title": "http://",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V12 (Secure Communication)",
+      "pattern": "http://[^\\s'\"`)<>{}\\[\\]]+",
+      "notPattern": "http://(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|10\\.|192\\.168\\.|172\\.(?:1[6-9]|2\\d|3[01])\\.|\\[::1\\])|\\bxmlns\\b|www\\.w3\\.org|schema\\.org|purl\\.org|ns\\.adobe\\.com|openxmlformats\\.org|developer\\.mozilla\\.org|creativecommons\\.org",
+      "skipPaths": "\\.(md|txt|mdx|rst)$",
+      "rewrite": [
+        {
+          "pattern": "http://",
+          "replacement": "https://"
+        }
+      ],
+      "problem": "رابط http:// غير مشفّر",
+      "why": "الطلب بيتنقل كنص مكشوف، وأي حد على الشبكة يقدر يقراه أو يعدّله، والمتصفح هيحذّر من المحتوى ده.",
+      "fix": "بدّل http:// بـ https:// وشغّل HSTS. لو السيرفر مش بيدعم TLS، غيّر الاستضافة أو حط بروكسي HTTPS.",
+      "confidence": "likely",
+      "evidenceText": "رابط http:// غير مشفّر (مش namespace ولا host محلي)."
+    },
+    {
+      "id": "net-no-try",
+      "title": "شبكة من غير معالجة أخطاء",
+      "category": "quality",
+      "severity": "medium",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "V16 (Error Handling)",
+      "skipPaths": "\\.dart$",
+      "pattern": "\\b(fetch\\s*\\(|axios\\s*\\.\\s*(?:get|post|put|patch|delete)\\s*\\(|XMLHttpRequest\\b|https?\\.(?:get|request)\\s*\\(|requests\\.(?:get|post|put|delete|request)\\s*\\(|urllib\\.request|\\$\\.(?:get|post|ajax)\\s*\\()",
+      "checkTry": true,
+      "problem": "نداء شبكة من غير معالجة أخطاء",
+      "why": "لو الشبكة قطعت أو الـ API رجّع خطأ، الاستثناء هيوقف التنفيذ وممكن يسيب الشاشة معلّقة أو من غير رسالة للمستخدم.",
+      "fix": "لُف النداء في try/catch واعرض رسالة واضحة:\ntry {\n  const r = await fetch(url);\n  if (!r.ok) throw new Error(\"HTTP \" + r.status);\n} catch (e) {\n  showError(\"مش قادر أجيب البيانات، جرّب تاني\");\n}",
+      "confidence": "confirmed",
+      "evidenceText": "النداء مالوش try/catch حواليه، ولا عليه .catch(، والدالة اللي جواه مش async فيها catch، ومفيش استدعاء واحد ليها محمي."
+    },
+    {
+      "id": "net-no-try-dart",
+      "title": "نداء شبكة في Dart من غير معالجة أخطاء",
+      "category": "quality",
+      "severity": "medium",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "V16 (Error Handling)",
+      "onlyPaths": "\\.dart$",
+      "multiLine": true,
+      "flags": "i",
+      "pattern": "\\b(?:_?client|_?dio|http|_?httpClient)\\s*\\.\\s*(?:get|post|put|patch|delete|head|send|multipartRequest)\\s*\\(|\\b(?:http\\s*\\.\\s*Client|HttpClient|Dio)\\s*\\(\\s*\\)\\s*\\.\\s*(?:get|post|put|patch|delete|head|send|getUrl|openUrl)\\s*\\(",
+      "checkTry": true,
+      "problem": "نداء شبكة في Dart من غير معالجة أخطاء",
+      "why": "لو الشبكة قطعت أو السيرفر رجّع خطأ، الاستثناء بيطلع من غير ما الشاشة تقول للمستخدم حاجة، وبيفضل مؤشر التحميل شغال على الفاضي.",
+      "fix": "لُف النداء في try واعرض رسالة واضحة:\ntry {\n  final res = await http.post(uri, body: body);\n  if (res.statusCode != 200) throw StateError('HTTP ${res.statusCode}');\n} on SocketException {\n  showError('مفيش إنترنت');\n} on TimeoutException {\n  showError('السيرفر اتأخر');\n}",
+      "confidence": "confirmed",
+      "evidenceText": "النداء مالوش try حواليه، ولا عليه .catchError(، والدالة اللي جواه مش async وفيها catch، ومفيش استدعاء واحد ليها محمي."
+    },
+    {
+      "id": "secret-dart-assign",
+      "title": "قيمة سرية في تعريف ثابت (Dart)",
+      "category": "security",
+      "severity": "high",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "asvs": "V13 (Configuration)",
+      "onlyPaths": "\\.dart$",
+      "pattern": "\\b(?:static\\s+)?(?:const|final)\\s+(?:String\\s+)?([A-Za-z_$][\\w$]*(?:Secret|Token|ApiKey|Key|Password|Credential)[\\w$]*|(?:[a-z0-9]+_)+(?:api_?key|secret|token|password|key))\\s*=\\s*['\"]([^'\"\\s$]{16,})['\"]",
+      "capture": 2,
+      "ignorePlaceholder": true,
+      "minLength": 16,
+      "looksRandom": true,
+      "maskMatch": true,
+      "problem": "قيمة سرية (مفتاح/توكن) في تعريف const أو final جوه الكود",
+      "why": "التعريف الثابت بيتحط في الـ build نفسه، فأي حد يفكّ الـ APK أو يشوف الريبو بيلاقي القيمة ويستخدمها باسمك.",
+      "fix": "اقراها من البيئة وقت البناء:\nstatic const String _key = String.fromEnvironment('API_KEY');\nوشغّل: flutter run --dart-define=API_KEY=... — واعمل rotate للقيمة اللي اتسربت.",
+      "confidence": "likely",
+      "evidenceText": "اسم المتغير بيدل على سر (Key/Token/Secret/Password)، والقيمة عشوائية الشكل بطول 16 حرف على الأقل — يعني مش قالب placeholder ومش قراءة من البيئة."
+    },
+    {
+      "id": "deps-open-version-yaml",
+      "title": "إصدار اعتمادية مفتوح في pubspec",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A06:2021 Vulnerable and Outdated Components",
+      "asvs": "V15 (Secure Coding and Architecture)",
+      "onlyPaths": "(^|/)pubspec\\.yaml$",
+      "dataFile": true,
+      "yamlSections": [
+        "dependencies",
+        "dev_dependencies",
+        "dependency_overrides"
+      ],
+      "pattern": "^\\s+[A-Za-z_][\\w]*\\s*:\\s*(?:any|\\*|latest|'any'|\"any\")\\s*(?:#.*)?$",
+      "problem": "اعتمادية بإصدار مفتوح (any أو * أو latest)",
+      "why": "الإصدار المفتوح بيخلّي أي نسخة جديدة تتحمل لوحدها، فممكن تدخل نسخة فيها ثغرة أو تكسر الـ API من غير مراجعة، والبناء مش متكرر.",
+      "fix": "ثبّت إصدار محدد (^x.y.z زي ^1.2.2)، وشغّل flutter pub get عشان pubspec.lock يتحدّث ويفضل في الريبو.",
+      "confidence": "confirmed",
+      "evidenceText": "اعتمادية جوه قسم الاعتماديات بإصدار any أو * أو latest — النسخة اللي هتتثبت مش محددة."
+    },
+    {
+      "id": "empty-catch",
+      "title": "catch فاضي",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "A09:2021 Security Logging and Monitoring Failures",
+      "asvs": "V16 (Error Handling)",
+      "pattern": "catch\\s*(?:\\([^)]*\\)|\\{[^}]*\\})\\s*\\{\\s*\\}",
+      "problem": "بلوك catch فاضي (الخطأ بيتشفط)",
+      "why": "الخطأ بيختفي من غير أثر، فالمشكلة بتحصل في صمت ومحدش يعرف سببها.",
+      "fix": "سجّل الخطأ على الأقل (console.error) وارجع نتيجة واضحة للمستخدم.",
+      "confidence": "confirmed",
+      "evidenceText": "بلوك catch فاضي من غير أي معالجة أو تسجيل."
+    },
+    {
+      "id": "todo",
+      "title": "ملاحظة مؤجلة",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "",
+      "pattern": "(?://|#|/\\*|<!--|;)\\s*(TODO|FIXME|XXX|HACK)\\b[^\\n]*",
+      "skipPaths": "\\.(md|txt|mdx)$",
+      "problem": "ملاحظة مؤجلة في الكود (TODO/FIXME)",
+      "why": "الملاحظات المؤجلة بتفضل سنين وبتبقى دين تقني من غير صاحب، وأحيانًا بتخبّي مشكلة أمنية معروفة.",
+      "fix": "اقفلها (نفّذها أو شيلها) أو حوّلها لمهمة في متتبع المهام بميعاد ومسؤول.",
+      "skipComments": false,
+      "confidence": "confirmed",
+      "evidenceText": "ملاحظة مؤجلة (TODO/FIXME) مكتوبة في الكود."
+    },
+    {
+      "id": "deps-open-version",
+      "title": "إصدار اعتمادية مفتوح",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A06:2021 Vulnerable and Outdated Components",
+      "asvs": "V15 (Secure Coding and Architecture)",
+      "pattern": "[\"'][^\"']+[\"']\\s*:\\s*[\"'](?:\\*|latest)[\"']",
+      "skipPaths": "node_modules/",
+      "problem": "اعتمادية بإصدار مفتوح (latest أو *)",
+      "why": "أي نسخة جديدة بتتحمّل لوحدها، فممكن تدخل نسخة فيها ثغرة أو تغيّر سلوك المشروع من غير مراجعة.",
+      "fix": "ثبّت إصدار محدد (^x.y.z) مع lockfile (package-lock.json)، وفعّل Dependabot أو npm audit في الـ CI.",
+      "confidence": "confirmed",
+      "evidenceText": "اعتمادية بإصدار latest أو * — النسخة اللي هتتثبت مش محددة."
+    }
+  ],
+  "fileChecks": [
+    {
+      "id": "long-file-lines",
+      "title": "ملف طويل",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "",
+      "asvs": "",
+      "metric": "lines",
+      "over": 400,
+      "overByPath": [
+        {
+          "match": "\\.dart$",
+          "over": 800
+        }
+      ],
+      "problem": "ملف طويل ({value} سطر)",
+      "why": "الملفات الطويلة بتبطّأ المراجعة وبتخبّي التعارضات، وأي تعديل بيمس مساحة أوسع.",
+      "fix": "قسّمه لوحدات أصغر (مكوّن/خدمة/أدوات)، كل واحدة مسؤولية واحدة.",
+      "confidence": "confirmed",
+      "evidenceText": "عدد سطور الملف أكبر من حد القراءة السهلة."
+    },
+    {
+      "id": "long-file-bytes",
+      "title": "ملف كبير",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "",
+      "asvs": "",
+      "metric": "bytes",
+      "over": 24576,
+      "overByPath": [
+        {
+          "match": "\\.dart$",
+          "over": 32768
+        }
+      ],
+      "problem": "حجم الملف كبير ({value} كيلوبايت)",
+      "why": "الحجم الكبير بيبطّأ التحميل والمراجعة، وغالبًا فيه كود مش مستخدم.",
+      "fix": "شيل الكود الميت، وافصل الأجزاء اللي مش محتاجة تتحمّل مع بعض (lazy load).",
+      "confidence": "confirmed",
+      "evidenceText": "حجم الملف أكبر من حد القراءة السهلة."
+    }
+  ],
+  "projectRules": [
+    {
+      "id": "project-tests",
+      "title": "اختبارات",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "V15 (Secure Coding and Architecture)",
+      "mode": "no-file-matching",
+      "pathPattern": "(^|/)(__tests__|tests?|spec|e2e)/|\\.(test|spec)\\.[a-z0-9]+$",
+      "problem": "مفيش أي اختبارات في المشروع",
+      "why": "من غير اختبارات، أي تعديل (حتى إصلاح ثغرة) ممكن يكسر حاجة من غير ما حد ياخد باله.",
+      "fix": "ابدأ باختبار واحد لأهم مسار (تسجيل دخول أو حفظ بيانات)، وحط الملفات في tests/ أو جانب كل ملف باسم *.test.js.",
+      "requiresProject": true,
+      "confidence": "likely",
+      "evidenceText": "المشروع فيه أكتر من ملف ومفيش أي ملف اختبار فيه."
+    },
+    {
+      "id": "project-csrf",
+      "title": "CSRF",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "asvs": "V3.5 (Browser Origin Separation) / V7 (Session Management)",
+      "mode": "trigger-without-guard",
+      "trigger": [
+        "\\b(?:app|router|server)\\.(?:post|put|patch|delete)\\s*\\(",
+        "@\\w+\\.(?:post|put|patch|delete)\\s*\\(",
+        "<form[^>]*method=[\"']?post"
+      ],
+      "unless": [
+        "\\bcsrf|xsrf|csurf|_token\\b",
+        "SameSite\\s*=\\s*(?:Lax|Strict)"
+      ],
+      "problem": "مسار بيعدّل بيانات ومن غير حماية CSRF",
+      "why": "أي صفحة تانية يقدر صاحبها يخلي متصفح المستخدم يبعت الطلب ده وهو داخل، من غير ما يقصد (CSRF).",
+      "fix": "ضيف توكن CSRF على كل فورم POST واتحقّق منه على السيرفر:\n• Express: csurf أو double-submit cookie\n• Django/Laravel: الحماية موجودة، بس لازم {% csrf_token %} / @csrf في الفورم\n• API بـ JWT في الهيدر: تحقق من Origin وكوكي SameSite=Lax",
+      "confidence": "likely",
+      "evidenceText": "فيه مسار POST/PUT/PATCH/DELETE، ومفيش أي أثر لحماية CSRF أو SameSite في أي ملف في المشروع."
+    },
+    {
+      "id": "project-authz",
+      "title": "تحقق صلاحيات",
+      "category": "security",
+      "severity": "medium",
+      "owasp": "A01:2021 Broken Access Control",
+      "asvs": "V8.2.1 (function level) / V8.2.2 (data level / IDOR)",
+      "mode": "trigger-without-guard",
+      "trigger": [
+        "\\b(?:app|router|server)\\.(?:get|post|put|patch|delete)\\s*\\(\\s*['\"`]",
+        "@\\w+\\.(?:route|get|post|put|delete)\\s*\\(\\s*['\"`]"
+      ],
+      "unless": [
+        "\\b(requireAuth|requireLogin|isAuthenticated|isLoggedIn|ensureAuth|verifyToken|verifyJwt|jwt\\.verify|passport\\.|session\\.user|req\\.user|@login_required|authGuard|getServerSession)\\b"
+      ],
+      "problem": "مسارات من غير أي تحقق صلاحيات في المشروع",
+      "why": "لو مسار بيرجّع أو بيعدّل بيانات من غير فحص صلاحية، أي حد يعرف المسار (أو يخمّن id) يقدر يوصله. ده أشهر سبب لتسريب بيانات (IDOR/BOLA).",
+      "fix": "حط middleware تحقق قبل المسارات المحمية، واتأكد إن كل مسار بياخد resource بيتحقق إنه بتاع المستخدم الحالي (ownership check) مش بس إنه داخل.",
+      "confidence": "likely",
+      "evidenceText": "فيه مسارات بتقرا أو تكتب بيانات، ومفيش أي تحقق صلاحيات ظاهر في أي ملف في المشروع."
+    }
+  ],
+  "urlRules": {
+    "headers": [
+      {
+        "id": "hdr-csp",
+        "header": "content-security-policy",
+        "title": "Content-Security-Policy",
+        "required": true,
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.4.3 (CSP)",
+        "problem": "مفيش Content-Security-Policy",
+        "why": "من غير CSP، أي سكربت يتنفّذ في الصفحة (من إعلان أو إضافة أو XSS) بيشتغل بحرية وياخد الكوكيز والجلسة.",
+        "fix": "ابعت الهيدر على كل الردود. بداية عملية:\nContent-Security-Policy: default-src 'self'; script-src 'self' 'nonce-<عشوائي>'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'\n\nVercel (vercel.json):\n{ \"headers\": [{ \"source\": \"/(.*)\", \"headers\": [{ \"key\": \"Content-Security-Policy\", \"value\": \"...\" }] }] }\n\nNext.js (next.config.js):\nheaders: [{ source: '/(.*)', headers: [{ key: 'Content-Security-Policy', value: \"...\" }] }]\n\nNginx:\nadd_header Content-Security-Policy \"...\" always;\n\nExpress:\nhelmet.contentSecurityPolicy({ directives: { defaultSrc: [\"'self'\"], objectSrc: [\"'none'\"], baseUri: [\"'none'\"], frameAncestors: [\"'none'\"] } })",
+        "weak": [
+          {
+            "pattern": "unsafe-inline",
+            "severity": "medium",
+            "problem": "CSP فيه 'unsafe-inline'",
+            "why": "السماح بالسكربتات الداخلية بيلغي أهم حماية في CSP، لأن أي حقن HTML بيقدر ينفّذ كود.",
+            "fix": "شيل 'unsafe-inline' واستخدم nonce أو hash لكل سكربت داخلي."
+          },
+          {
+            "pattern": "unsafe-eval",
+            "severity": "medium",
+            "problem": "CSP فيه 'unsafe-eval'",
+            "why": "بيسمح بـ eval و new Function، وده يفتح تنفيذ كود من نص.",
+            "fix": "شيل 'unsafe-eval' وصلّح الكود اللي محتاجه."
+          },
+          {
+            "pattern": "script-src[^;]*\\*",
+            "severity": "high",
+            "problem": "CSP بيسمح بأي مصدر سكربت (*)",
+            "why": "يعني أي دومين يقدر يشغّل سكربت في صفحتك، فالحماية شبه معدومة.",
+            "fix": "حدد الدومينات المسموحة بالاسم، أو استخدم nonce."
+          }
+        ],
+        "checks": [
+          {
+            "kind": "missingDirective",
+            "value": "object-src",
+            "severity": "low",
+            "problem": "CSP من غير object-src 'none'",
+            "why": "بدونها ممكن تحميل إضافات (plugins) قديمة وده باب تنفيذ كود.",
+            "fix": "ضيف object-src 'none'."
+          },
+          {
+            "kind": "missingDirective",
+            "value": "base-uri",
+            "severity": "low",
+            "problem": "CSP من غير base-uri",
+            "why": "وسم <base> بيتحط في الصفحة ويغيّر مصدر كل الروابط النسبية (Base tag injection).",
+            "fix": "ضيف base-uri 'none' (أو 'self')."
+          },
+          {
+            "kind": "missingDirective",
+            "value": "frame-ancestors",
+            "severity": "low",
+            "problem": "CSP من غير frame-ancestors",
+            "why": "من غيرها الصفحة ممكن تتحط في iframe عند حد تاني (Clickjacking).",
+            "fix": "ضيف frame-ancestors 'none'."
+          }
+        ]
+      },
+      {
+        "id": "hdr-hsts",
+        "header": "strict-transport-security",
+        "title": "HSTS",
+        "required": true,
+        "requireHttps": true,
+        "severity": "medium",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V3.4.1 (HSTS, max-age ≥ سنة)",
+        "problem": "مفيش Strict-Transport-Security",
+        "why": "من غير HSTS، أول طلب HTTP ممكن يتخطف ويحوّلك لموقع مزوّر قبل ما الـ HTTPS يبدأ.",
+        "fix": "Strict-Transport-Security: max-age=31536000; includeSubDomains\n\nVercel (vercel.json): { \"key\": \"Strict-Transport-Security\", \"value\": \"max-age=31536000; includeSubDomains\" }\nNginx: add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;\nExpress: helmet.hsts({ maxAge: 31536000, includeSubDomains: true })",
+        "checks": [
+          {
+            "kind": "maxAgeAtLeast",
+            "value": 31536000,
+            "severity": "low",
+            "problem": "HSTS بمدة قصيرة",
+            "why": "المدة القصيرة بتخلي الحماية تنتهي بسرعة، والمتصفح بيرجع يسمح بـ HTTP.",
+            "fix": "ارفع max-age لـ 31536000 (سنة) على الأقل."
+          },
+          {
+            "kind": "missingDirective",
+            "value": "includeSubDomains",
+            "severity": "low",
+            "problem": "HSTS من غير includeSubDomains",
+            "why": "النطاقات الفرعية لسه ممكن تتحول لـ HTTP.",
+            "fix": "ضيف includeSubDomains (بعد ما تتأكد إن كل النطاقات الفرعية على HTTPS)."
+          }
+        ]
+      },
+      {
+        "id": "hdr-xcto",
+        "header": "x-content-type-options",
+        "title": "X-Content-Type-Options",
+        "required": true,
+        "severity": "medium",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.4.4 (nosniff)",
+        "problem": "مفيش X-Content-Type-Options: nosniff",
+        "why": "المتصفح ممكن يخمّن نوع الملف غلط ويشغّل ملف مرفوع كأنه سكربت.",
+        "fix": "X-Content-Type-Options: nosniff\nNginx: add_header X-Content-Type-Options nosniff always;\nExpress: helmet.noSniff()",
+        "checks": [
+          {
+            "kind": "equals",
+            "value": "nosniff",
+            "severity": "low",
+            "problem": "X-Content-Type-Options بقيمة غلط",
+            "why": "القيمة الوحيدة المفيدة هي nosniff.",
+            "fix": "خليها nosniff."
+          }
+        ]
+      },
+      {
+        "id": "hdr-referrer",
+        "header": "referrer-policy",
+        "title": "Referrer-Policy",
+        "required": true,
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.4.5 (Referrer-Policy)",
+        "problem": "مفيش Referrer-Policy",
+        "why": "من غيرها المتصفح بيبعت الرابط الكامل (وأحيانًا مع بيانات في الـ query) لمواقع تانية.",
+        "fix": "Referrer-Policy: strict-origin-when-cross-origin\nNginx: add_header Referrer-Policy strict-origin-when-cross-origin always;\nExpress: helmet.referrerPolicy({ policy: \"strict-origin-when-cross-origin\" })",
+        "weak": [
+          {
+            "pattern": "unsafe-url|no-referrer-when-downgrade",
+            "severity": "low",
+            "problem": "Referrer-Policy ضعيف",
+            "why": "بيسمح بتمرير المسار الكامل لمواقع تانية.",
+            "fix": "استخدم strict-origin-when-cross-origin."
+          }
+        ]
+      },
+      {
+        "id": "hdr-permissions",
+        "header": "permissions-policy",
+        "title": "Permissions-Policy",
+        "required": false,
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.4 (Browser security headers)",
+        "problem": "مفيش Permissions-Policy",
+        "why": "كده أي iframe أو سكربت تالت يقدر يطلب الكاميرا والميكروفون والموقع، ولو الصفحة مش محتاجة الميزات دي مفيش سبب تسيبها مفتوحة.",
+        "fix": "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\nNginx: add_header Permissions-Policy \"camera=(), microphone=(), geolocation=()\" always;"
+      },
+      {
+        "id": "hdr-frame",
+        "header": "x-frame-options",
+        "title": "X-Frame-Options",
+        "required": false,
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.4.6 (frame-ancestors)",
+        "problem": "مفيش X-Frame-Options",
+        "why": "المتصفحات القديمة بتعتمد على الهيدر ده لمنع تحميل الصفحة في iframe (Clickjacking). الحديث بيعتمد على CSP frame-ancestors.",
+        "fix": "X-Frame-Options: DENY\nوالأفضل تضيف CSP: frame-ancestors 'none' (الهيدر ده بقى قديم لكنه مش ضار)."
+      },
+      {
+        "id": "hdr-coop",
+        "header": "cross-origin-opener-policy",
+        "title": "Cross-Origin-Opener-Policy",
+        "required": false,
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.4.8 (COOP, L3)",
+        "problem": "مفيش Cross-Origin-Opener-Policy",
+        "why": "من غيرها الصفحة بتشارك window object مع نوافذ تانية، وده بيفتح Tabnabbing وعد النوافذ.",
+        "fix": "Cross-Origin-Opener-Policy: same-origin"
+      },
+      {
+        "id": "hdr-xpowered",
+        "header": "x-powered-by",
+        "title": "كشف التقنية",
+        "required": false,
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "السيرفر بيكشف تقنيته (X-Powered-By)",
+        "why": "معرفة الإصدار بتسهّل البحث عن ثغرة معروفة له تحديدًا.",
+        "fix": "شيل الهيدر: app.disable(\"x-powered-by\") في Express، أو server_tokens off; في Nginx.",
+        "weak": [],
+        "presentIsProblem": true
+      }
+    ],
+    "cookies": [
+      {
+        "id": "cookie-secure",
+        "check": "missingAttribute",
+        "attribute": "Secure",
+        "severity": "high",
+        "owasp": "A07:2021 Identification and Authentication Failures",
+        "asvs": "V3.3 (Cookies)",
+        "problem": "كوكي من غير Secure",
+        "why": "الكوكي هيتنقل على HTTP كمان، وممكن يتقرا أو يتعدّل على أي شبكة غير مشفرة.",
+        "fix": "حدد Secure على كل كوكي جلسة. لو الموقع على HTTPS، مفيش سبب لغيابه."
+      },
+      {
+        "id": "cookie-httponly",
+        "check": "missingAttribute",
+        "attribute": "HttpOnly",
+        "severity": "medium",
+        "owasp": "A07:2021 Identification and Authentication Failures",
+        "asvs": "V3.3 (Cookies)",
+        "problem": "كوكي من غير HttpOnly",
+        "why": "أي XSS في الصفحة يقدر يقرا الكوكي ويسرق الجلسة.",
+        "fix": "حدد HttpOnly على كوكيز الجلسة (سيبه شغال بس على كوكيز محتاجة قراءة من JS فعلاً)."
+      },
+      {
+        "id": "cookie-samesite",
+        "check": "missingAttribute",
+        "attribute": "SameSite",
+        "severity": "medium",
+        "owasp": "A01:2021 Broken Access Control",
+        "asvs": "V3.3 (Cookies) / V3.5 (Origin separation)",
+        "problem": "كوكي من غير SameSite",
+        "why": "المتصفح القديم هيبعت الكوكي مع طلبات من مواقع تانية، وده باب CSRF.",
+        "fix": "SameSite=Lax (أو Strict للجلسات الحساسة)."
+      },
+      {
+        "id": "cookie-samesite-none-unsecured",
+        "check": "noneWithoutSecure",
+        "severity": "high",
+        "owasp": "A01:2021 Broken Access Control",
+        "asvs": "V3.3 (Cookies)",
+        "problem": "كوكي SameSite=None من غير Secure",
+        "why": "المتصفحات بترفض التركيبة دي أصلاً، ولو اتبعت بتبقى مكشوفة على HTTP.",
+        "fix": "خلي SameSite=Lax، أو لو لازم None ضيف Secure."
+      },
+      {
+        "id": "cookie-too-large",
+        "check": "tooLarge",
+        "severity": "low",
+        "owasp": "A07:2021 Identification and Authentication Failures",
+        "asvs": "V3.3.5",
+        "problem": "كوكي أكبر من 4096 بايت",
+        "why": "المتصفح بيرفض الكوكي الكبير، فالجلسة بتضيع من غير رسالة.",
+        "fix": "قلل حجم الكوكي (بيانات الجلسة على السيرفر، والكوكي يحمل معرّف صغير بس)."
+      }
+    ],
+    "paths": [
+      {
+        "id": "path-env",
+        "path": "/.env",
+        "marker": "^[A-Z_][A-Z0-9_]*\\s*=",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration) / V14 (Data Protection)",
+        "problem": "ملف .env مكشوف",
+        "why": "الملف ده فيه كل مفاتيح الخدمة وقاعدة البيانات. الوصول له يعني السيطرة على الباك إند.",
+        "fix": "امنع الوصول للملفات المخفية من السيرفر، وحرّك الملف برّه مجلد الويب، واعمل rotate لكل مفتاح كان جواه."
+      },
+      {
+        "id": "path-env-prod",
+        "path": "/.env.production",
+        "marker": "^[A-Z_][A-Z0-9_]*\\s*=",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "ملف .env.production مكشوف",
+        "why": "مفاتيح بيئة الإنتاج هي أخطر نوع، وغالبًا فيها الوصول لقاعدة البيانات والدفع.",
+        "fix": "امنع الوصول، وحرّك الملف برّه مجلد الويب، واعمل rotate لكل مفتاح."
+      },
+      {
+        "id": "path-git-config",
+        "path": "/.git/config",
+        "marker": "\\[core\\]",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "مجلد .git مكشوف",
+        "why": "بـ .git/config و HEAD والـ objects ممكن أي حد ينزّل الكود كله بتاريخه، بما فيه أسرار اتشالت.",
+        "fix": "امنع /.git كله على السيرفر (deny all) أو انشر من build مش من الريبو."
+      },
+      {
+        "id": "path-git-head",
+        "path": "/.git/HEAD",
+        "marker": "^ref: refs/",
+        "severity": "medium",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": ".git/HEAD مكشوف",
+        "why": "بيرجّع تفاصيل الريبو، ومع .git/config بيبقى تنزيل الكود كامل.",
+        "fix": "امنع الوصول لـ /.git على السيرفر."
+      },
+      {
+        "id": "path-ds-store",
+        "path": "/.DS_Store",
+        "marker": "Bud1",
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "ملف .DS_Store مكشوف",
+        "why": "بيكشف أسماء ملفات ومجلدات داخلية (وأحيانًا مسارات فيها بيانات).",
+        "fix": "امنع الملفات المخفية من السيرفر، وشيله من مجلد النشر."
+      },
+      {
+        "id": "path-backup-zip",
+        "path": "/backup.zip",
+        "marker": "PK\\x03\\x04|PK\\x05\\x06",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration) / V5 (File Handling)",
+        "problem": "نسخة احتياطية مكشوفة (backup.zip)",
+        "why": "أي أرشيف نسخة احتياطية بيكشف الكود وقاعدة البيانات مرة واحدة.",
+        "fix": "شيل أرشيفات النسخ من مجلد الويب، وحطها في تخزين خاص، وامنع امتدادات الأرشيف في السيرفر."
+      },
+      {
+        "id": "path-backup-sql",
+        "path": "/backup.sql",
+        "marker": "CREATE TABLE|INSERT INTO",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "نسخة قاعدة بيانات مكشوفة (backup.sql)",
+        "why": "ملف SQL بيكشف الجداول وبيانات المستخدمين (وأحيانًا الهاشات).",
+        "fix": "امنع الوصول، وحرّك النسخ لتخزين خاص، واعمل rotate لأي بيانات اعتماد كانت جواه."
+      },
+      {
+        "id": "path-dump-sql",
+        "path": "/dump.sql",
+        "marker": "CREATE TABLE|INSERT INTO",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "ملف dump.sql مكشوف",
+        "why": "نفس النسخة الاحتياطية: بيانات مستخدمين كاملة.",
+        "fix": "امنع الوصول وشيل الملف من النشر."
+      },
+      {
+        "id": "path-phpinfo",
+        "path": "/phpinfo.php",
+        "marker": "PHP Version|phpinfo\\(\\)",
+        "severity": "high",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "صفحة phpinfo مكشوفة",
+        "why": "بتعرض إعدادات PHP والمسارات والمتغيرات وإصدارات المكتبات، وده خريطة كاملة للمهاجم.",
+        "fix": "احذف الملف من النشر نهائيًا."
+      },
+      {
+        "id": "path-server-status",
+        "path": "/server-status",
+        "marker": "Apache Server Status",
+        "severity": "medium",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "Apache server-status مكشوف",
+        "why": "بيعرض الطلبات الجارية والمسارات، وممكن يكشف بيانات حساسة.",
+        "fix": "اقفل status على localhost بس: <Location /server-status> Require local </Location>"
+      },
+      {
+        "id": "path-svn",
+        "path": "/.svn/entries",
+        "marker": "\\d+",
+        "severity": "medium",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V13 (Configuration)",
+        "problem": "مجلد .svn مكشوف",
+        "why": "كشف الكود المصدري ونسخ قديمة، زي .git بالظبط.",
+        "fix": "امنع الوصول للمجلدات المخفية على السيرفر."
+      }
+    ],
+    "sourceMaps": {
+      "enabled": true,
+      "severity": "medium",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "asvs": "V13 (Configuration)",
+      "problem": "ملف source map منشور",
+      "why": "الـ source map بيرجّع الكود المصدري الكامل بالتعليقات وأسماء المتغيرات، وأحيانًا أسرار كانت جوه الكود.",
+      "fix": "امنع نشر .map في الإنتاج: Vite → build.sourcemap=false، Webpack → devtool=false، أو امنع *.map في السيرفر."
+    },
+    "forms": [
+      {
+        "id": "form-post-no-token",
+        "check": "postWithoutToken",
+        "severity": "medium",
+        "owasp": "A01:2021 Broken Access Control",
+        "asvs": "V3.5 (Browser Origin Separation)",
+        "problem": "فورم POST من غير توكن CSRF",
+        "why": "أي موقع تاني يقدر يبعت الفورم ده من متصفح المستخدم وهو داخل.",
+        "fix": "ضيف حقل مخفي بتوكن CSRF واتحقّق منه على السيرفر."
+      },
+      {
+        "id": "form-password-get",
+        "check": "passwordInGet",
+        "severity": "high",
+        "owasp": "A04:2021 Insecure Design",
+        "asvs": "V3 (Web Frontend Security)",
+        "problem": "كلمة سر بتتبعت في رابط GET",
+        "why": "كلمة السر بتتسجل في تاريخ المتصفح والـ logs وسيرفرات البروكسي، وبتظهر في شريط العنوان.",
+        "fix": "خلي الفورم method=\"post\" دائمًا مع أي بيانات دخول."
+      },
+      {
+        "id": "form-action-http",
+        "check": "actionHttp",
+        "severity": "high",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12 (Secure Communication)",
+        "problem": "فورم بيبعت بيانات على http://",
+        "why": "بيانات الفورم (وممكن كلمة السر) بتتنقل مكشوفة.",
+        "fix": "خلّي action على https://."
+      },
+      {
+        "id": "form-blank-noopener",
+        "check": "targetBlankNoOpener",
+        "severity": "low",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V3.5 (Origin separation)",
+        "problem": "لينك target=\"_blank\" من غير rel=\"noopener\"",
+        "why": "الصفحة المفتوحة تقدر تتحكم في تاب الأصل (Reverse tabnabbing).",
+        "fix": "ضيف rel=\"noopener noreferrer\" على كل لينك بيفتح تاب جديد."
+      },
+      {
+        "id": "form-password-autocomplete",
+        "check": "passwordNoAutocomplete",
+        "severity": "low",
+        "owasp": "A07:2021 Identification and Authentication Failures",
+        "asvs": "V6 (Authentication)",
+        "problem": "حقل كلمة سر من غير autocomplete مناسب",
+        "why": "من غيرها مديري كلمات السر مش هيعرفوا يحفظوا/يملوا الحقل، والمستخدمين هيكتبوا كلمات ضعيفة.",
+        "fix": "autocomplete=\"current-password\" للدخول و \"new-password\" للتسجيل."
+      }
+    ],
+    "transport": [
+      {
+        "id": "url-http",
+        "check": "schemeHttp",
+        "severity": "high",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12 (Secure Communication)",
+        "problem": "الموقع بيفتح على HTTP",
+        "why": "كل حاجة بتتبعت كنص مكشوف، وأي حد على الشبكة يقدر يقرا أو يعدّل.",
+        "fix": "شغّل HTTPS دائمًا (شهادة مجانية من Let's Encrypt أو HTTPS من الاستضافة) وحوّل كل HTTP ليه."
+      },
+      {
+        "id": "url-no-redirect",
+        "check": "noHttpsRedirect",
+        "severity": "medium",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12 (Secure Communication) / V3.4.1",
+        "problem": "مفيش تحويل تلقائي من HTTP لـ HTTPS",
+        "why": "الزائر اللي بيكتب الدومين من غير https بيفضل على نسخة غير مشفرة.",
+        "fix": "حط تحويل 301 دائم من http:// لـ https:// على السيرفر أو عند الاستضافة."
+      },
+      {
+        "id": "url-mixed-content",
+        "check": "mixedContent",
+        "severity": "medium",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12 (Secure Communication)",
+        "problem": "الصفحة HTTPS وفيها موارد http://",
+        "why": "المتصفح بيحجب الموارد دي أو يحذّر، وأي حد يقدر يعدّل السكربت المحمّل.",
+        "fix": "حوّل كل روابط الموارد لـ https:// أو مسارات نسبية."
+      }
+    ],
+    "tech": [
+      {
+        "name": "Next.js",
+        "test": "body",
+        "pattern": "__NEXT_DATA__|/_next/"
+      },
+      {
+        "name": "React",
+        "test": "body",
+        "pattern": "data-reactroot|__REACT_DEVTOOLS"
+      },
+      {
+        "name": "Vue",
+        "test": "body",
+        "pattern": "data-v-[a-f0-9]{6,}|__VUE__"
+      },
+      {
+        "name": "WordPress",
+        "test": "body",
+        "pattern": "wp-content/|wp-includes/"
+      },
+      {
+        "name": "Laravel",
+        "test": "cookie",
+        "pattern": "laravel_session"
+      },
+      {
+        "name": "Django",
+        "test": "cookie",
+        "pattern": "csrftoken"
+      },
+      {
+        "name": "PHP",
+        "test": "header",
+        "header": "x-powered-by",
+        "pattern": "PHP"
+      },
+      {
+        "name": "Express",
+        "test": "header",
+        "header": "x-powered-by",
+        "pattern": "Express"
+      },
+      {
+        "name": "ASP.NET",
+        "test": "header",
+        "header": "x-powered-by",
+        "pattern": "ASP\\.NET"
+      },
+      {
+        "name": "Nginx",
+        "test": "header",
+        "header": "server",
+        "pattern": "nginx"
+      },
+      {
+        "name": "Apache",
+        "test": "header",
+        "header": "server",
+        "pattern": "Apache"
+      },
+      {
+        "name": "Cloudflare",
+        "test": "header",
+        "header": "server",
+        "pattern": "cloudflare"
+      },
+      {
+        "name": "Vercel",
+        "test": "header",
+        "header": "server",
+        "pattern": "Vercel"
+      },
+      {
+        "name": "Google Analytics",
+        "test": "body",
+        "pattern": "googletagmanager\\.com|google-analytics\\.com"
+      },
+      {
+        "name": "jQuery",
+        "test": "body",
+        "pattern": "jquery(?:\\.min)?\\.js"
+      }
+    ],
+    "tls": [
+      {
+        "id": "url-tls-expiring",
+        "title": "شهادة TLS قرّبت تنتهي",
+        "severity": "medium",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12.1.4 (تجديد الشهادات)",
+        "problem": "شهادة TLS بتنتهي قريب",
+        "why": "الشهادة اللي قرّبت تنتهي معناها إن المتصفح هيبدأ يعرض تحذير في يوم محدد، ولو التجديد اتأخر الموقع بيتقفل في وش الناس.",
+        "fix": "جدّد الشهادة قبل الانتهاء. Let's Encrypt: certbot renew --dry-run واتأكد إن الكرون شغال. على Vercel الشهادات بتتجدد لوحدها للمشاريع المربوطة بدومين. على سيرفر عادي: شوف وقت التجديد في السجل وراجع مسار fullchain.pem.",
+        "evidenceText": "التاريخ اللي رجع من الشهادة نفسها عبر اتصال TLS مباشر."
+      },
+      {
+        "id": "url-tls-expired",
+        "title": "شهادة TLS منتهية",
+        "severity": "high",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12.1.4",
+        "problem": "شهادة TLS منتهية",
+        "why": "المتصفح هيمنع الزيارة أو يعرض تحذير أحمر، وده بيوقف كل حد داخل الموقع، وبيعلّم الناس إنهم مايثقوش في الرابط.",
+        "fix": "جدّد الشهادة فورًا، وبعدها اعرف ليه التجديد التلقائي ماشتغلش. اتأكد إن السيرفر بيقرا المسار الجديد (fullchain.pem + privkey.pem) وأعد تشغيله.",
+        "evidenceText": "تاريخ الانتهاء من الشهادة نفسها."
+      },
+      {
+        "id": "url-tls-hostname-mismatch",
+        "title": "اسم الشهادة مش مطابق للدومين",
+        "severity": "high",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12.1.3",
+        "problem": "الشهادة مش مغطية اسم الدومين",
+        "why": "المتصفح بيقارن الاسم اللي في الشهادة بالدومين اللي بتفتحه؛ لو مش مطابق بيعرض تحذير وبيعتبر الاتصال غير آمن.",
+        "fix": "أصدر شهادة للاسم ده أو ضيفه في SAN. لو الموقع ورا CDN، الشهادة لازم تتظبط على مستوى الـCDN وتشمل الجذر و*.الجذر.",
+        "evidenceText": "أسماء الشهادة (SAN) اتقرأت من الشهادة نفسها واتقارنت بالدومين."
+      },
+      {
+        "id": "url-tls-untrusted",
+        "title": "سلسلة شهادة TLS غير موثوقة",
+        "severity": "high",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12.1.3",
+        "problem": "التحقق من سلسلة الشهادة رجع خطأ",
+        "why": "لو السلسلة مش موثوقة (شهادة ذاتية أو جهة غير معروفة)، المتصفح بيعتبر الاتصال غير آمن مهما كانت الشهادة مظبوطة شكليًا.",
+        "fix": "استخدم شهادة من جهة إصدار موثوقة، وابعت السلسلة كاملة (fullchain) من غير المفتاح الجذري بتاعك. لو بتستخدم شهادة داخلية، ثبّتها على الأجهزة.",
+        "evidenceText": "رسالة فشل التحقق زي ما رجعت من طبقة TLS."
+      },
+      {
+        "id": "url-tls-weak-protocol",
+        "title": "بروتوكول TLS قديم",
+        "severity": "medium",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12.1.1",
+        "problem": "السيرفر بيقبل بروتوكول TLS قديم",
+        "why": "TLS 1.0 و1.1 وSSLv3 فيهم ثغرات معروفة والمتصفحات بقت ترفضهم، وقبولهم معناه إن السيرفر بيسمح باتصال أضعف من اللازم.",
+        "fix": "اقفل القديم واقبل TLS 1.2 و1.3 بس:\nnginx: ssl_protocols TLSv1.2 TLSv1.3;\nApache: SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1\nوبعدها أعد تشغيل السيرفر وافحص تاني.",
+        "evidenceText": "البروتوكول اللي اتفق عليه الاتصال الفعلي."
+      }
+    ],
+    "domain": [
+      {
+        "id": "url-dnssec-missing",
+        "title": "مفيش DNSSEC",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "security",
+        "note": true,
+        "owasp": "A02:2021 Cryptographic Failures",
+        "asvs": "V12.1.1",
+        "problem": "النطاق مش موقّع بـDNSSEC",
+        "why": "من غير DNSSEC، أي حد على مسار الشبكة يقدر يزوّر رد الاستعلام ويودّي الزوار لعنوان تاني. أغلب المواقع مش موقعة، فده ملاحظة مش ثغرة مؤكدة في موقعك.",
+        "fix": "فعّل DNSSEC من مزود الـDNS الأول، وبعدها ضيف سجل DS عند مسجل النطاق. اتأكد إن كل سيرفرات الأسماء متزامنة قبل التفعيل.",
+        "evidenceText": "استعلام DNSKEY على الجذر رجع من غير مفاتيح."
+      },
+      {
+        "id": "url-caa-missing",
+        "title": "مفيش سجل CAA",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "security",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V12.1.2",
+        "problem": "مفيش CAA على النطاق",
+        "why": "CAA بيقول لمين مسموح يصدر شهادة للنطاق. من غيره أي جهة إصدار تقدر تصدر شهادة لو قدرت تحقق ملكية مزوّرة.",
+        "fix": "ضيف سجل CAA بالمزودين اللي بتستخدمهم بس، مثلًا:\n@ CAA 0 issue \"letsencrypt.org\"\n@ CAA 0 iodef \"mailto:security@example.com\"",
+        "evidenceText": "رد استعلام CAA على الجذر."
+      },
+      {
+        "id": "url-domain-expiring",
+        "title": "تسجيل النطاق قرّب ينتهي",
+        "severity": "medium",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "تسجيل النطاق على وشك الانتهاء",
+        "why": "لو التسجيل انتهى، الموقع والبريد كله بيقع، وأي حد يقدر يحجز النطاق. ودي حاجة بتضيع شغل سنين في يوم.",
+        "fix": "جدّد التسجيل لسنين وفعّل التجديد التلقائي، واتأكد إن إيميل المسجل شغال (منه بيتبعت تنبيهات التجديد)، وفعّل قفل النقل (clientTransferProhibited).",
+        "evidenceText": "تاريخ الانتهاء من بيانات التسجيل الرسمية."
+      }
+    ],
+    "email": [
+      {
+        "id": "url-spf-missing",
+        "title": "مفيش SPF",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "security",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "مفيش سجل SPF على النطاق",
+        "why": "من غير SPF، أي حد يقدر يبعت بريد باسم نطاقك، ومستقبلين كتير هيقبلوه لأنه جاي من دومينك. ده بيستخدم في التصيّد وابتزاز العملاء.",
+        "fix": "ضيف سجل TXT على الجذر:\nv=spf1 include:<مزود البريد> -all\nSPF بيسمح بـ10 عمليات lookup بس، فلو عندك مزودين كتير استخدم include واحد مجمّع.",
+        "evidenceText": "مفيش سجل TXT بيبدأ بـv=spf1."
+      },
+      {
+        "id": "url-spf-permissive",
+        "title": "SPF مفتوح للكل",
+        "severity": "medium",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "سجل SPF بينتهي بـ+all",
+        "why": "+all معناه إن أي سيرفر في الدنيا مسموح له يبعت بريد باسم النطاق، فالسجل بيقول للمستقبلين «اقبل أي حد»، وده أسوأ من مفيش SPF.",
+        "fix": "استبدل +all بـ-all، وسجل مصادرك الحقيقية بس (include أو ip4). اختبر بعد التغيير بإرسال بريد فعلي من كل مصدر.",
+        "evidenceText": "نص سجل SPF زي ما هو منشور."
+      },
+      {
+        "id": "url-spf-multiple",
+        "title": "أكتر من سجل SPF",
+        "severity": "medium",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "أكتر من سجل SPF على نفس النطاق",
+        "why": "المعيار بيسمح بسجل SPF واحد؛ لما يبقوا اتنين، المستقبلين بيعتبروا إن مفيش SPF خالص، فالتحقق كله بيتلغي.",
+        "fix": "ادمج السجلات في سجل v=spf1 واحد. لو عندك أكتر من مزود، استخدم include لكل واحد بس خليك في حدود 10 lookups.",
+        "evidenceText": "عدد سجلات v=spf1 اللي رجعت على الجذر."
+      },
+      {
+        "id": "url-dmarc-missing",
+        "title": "مفيش DMARC",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "security",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "مفيش سجل DMARC",
+        "why": "DMARC هو اللي بيقول للمستقبلين يعملوا إيه في البريد المزوّر، وبيجمّعلك تقارير عن كل حد بيحاول يبعت باسمك. غيابه معناه الانتحال بيمشي.",
+        "fix": "ضيف TXT على _dmarc:\nv=DMARC1; p=none; rua=mailto:dmarc@example.com\nسيبه none أسبوعين وانت شايف التقارير، وبعدها ارفعه لـquarantine.",
+        "evidenceText": "مفيش سجل TXT على _dmarc.<النطاق>."
+      },
+      {
+        "id": "url-dmarc-none",
+        "title": "DMARC بيراقب بس",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "security",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "سياسة DMARC هي p=none",
+        "why": "p=none بيقول للمستقبلين «بلّغني بس»، فالبريد المزوّر لسه بيوصل للزوار. ده اختيار مقصود في أول التفعيل، وبعد كده بيبقى فاضي.",
+        "fix": "راجع تقارير DMARC أسبوعين، وبعدها ارفع السياسة:\nv=DMARC1; p=quarantine; pct=50; rua=...\nوبعدها p=reject.",
+        "evidenceText": "نص سجل DMARC زي ما هو منشور."
+      },
+      {
+        "id": "url-dmarc-multiple",
+        "title": "أكتر من سجل DMARC",
+        "severity": "medium",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "أكتر من سجل DMARC على نفس الاسم",
+        "why": "أكتر من سجل DMARC على _dmarc بيسقط التطبيق عند مستقبلين كتير، فترجع لنفس مشكلة مفيش DMARC.",
+        "fix": "سيب سجل DMARC واحد بس، وامسح الباقي بعد ما تتأكد إن السجل الصح هو اللي فضل.",
+        "evidenceText": "عدد سجلات v=DMARC1 اللي رجعت على _dmarc."
+      },
+      {
+        "id": "url-dkim-undetermined",
+        "title": "DKIM مش متحدد",
+        "severity": "low",
+        "confidence": "review",
+        "category": "security",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "مفيش سيلكتور DKIM شائع معلن",
+        "why": "DKIM بيوقّع البريد؛ من غير توقيع، الرسالة ممكن تتعدل في الطريق. الأداة بتجرّب سيلكتورات شائعة بس، فمش ممكن تتأكد من سيلكتور خاص. البند للمراجعة مش إنذار.",
+        "fix": "لو DKIM مش مفعّل، فعّله من مزود البريد وانشر السيلكتور. لو مفعّل بسيلكتور خاص، البند مش مشكلة واقفله من عندك.",
+        "evidenceText": "السيلكتورات اللي اتجربت على <selector>._domainkey.<النطاق>."
+      }
+    ],
+    "http": [
+      {
+        "id": "url-notfound-soft",
+        "title": "أي مسار بيرجع صفحة موجودة",
+        "severity": "low",
+        "confidence": "review",
+        "category": "quality",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "مسار عشوائي رجع 200 بدل 404",
+        "why": "لو أي مسار بيرجع نفس الصفحة الرئيسية، الزائر بيلاقي صفحة موجودة بدل ما يفهم إن الرابط غلط. ولو الموقع SPA (React/Vue/Svelte) فده سلوكه الطبيعي ومالوش لازمة.",
+        "fix": "راجع الراوتر: على Vercel ضيف rewrites للـSPA بس مع مسار 404 صح، وعلى Express ضيف middleware للـ404 بعد كل المسارات.",
+        "evidenceText": "رد السيرفر على مسار عشوائي اتحط جنب رد الصفحة الرئيسية."
+      },
+      {
+        "id": "url-notfound-generic",
+        "title": "صفحة 404 مش مخصصة",
+        "severity": "low",
+        "confidence": "likely",
+        "category": "quality",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "رد 404 افتراضي من السيرفر",
+        "why": "صفحة الخطأ الافتراضية بتقول للسيرفر إيه ونسخته، وبتخلي الموقع يبان غير متظبط، ومابترجّعش الزائر لأي حاجة مفيدة.",
+        "fix": "ضيف صفحة 404 باسم موقعك، ومن غير أي بصمة للسيرفر، ومعاها لينك للصفحة الرئيسية.",
+        "evidenceText": "رد 404 كان قصير ومفيهوش عناصر الصفحة."
+      },
+      {
+        "id": "url-stack-trace",
+        "title": "أثر خطأ مكشوف في رد عام",
+        "severity": "high",
+        "confidence": "confirmed",
+        "category": "security",
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "V7.4.1 (رسائل خطأ عامة)",
+        "problem": "أثر خطأ مكشوف في رد عام",
+        "why": "أثر الخطأ بيكشف مسارات الملفات وإصدارات المكتبات وأحيانًا جزء من الكويري أو الكود. ده بيسهّل على اللي بيدوّر على ثغرة يلاقي المدخل.",
+        "fix": "اقفل عرض الأخطاء في الإنتاج:\nNode/Express: NODE_ENV=production وerror handler بيرجع رسالة عامة.\nPHP: display_errors=Off وlog_errors=On.\nDjango: DEBUG=False.\nوسجّل التفاصيل عندك بس.",
+        "evidenceText": "النمط ظهر في نص الرد العام اللي رجع من السيرفر، من غير أي محاولة استغلال."
+      },
+      {
+        "id": "url-securitytxt-missing",
+        "title": "مفيش security.txt",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "quality",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "مفيش ملف /.well-known/security.txt",
+        "why": "security.txt مكان معروف بيقول لأي حد لقى ثغرة يبلّغك إزاي. من غيره البلاغات بتضيع أو بتتبعت لمكان غلط.",
+        "fix": "ضيف /.well-known/security.txt فيه على الأقل:\nContact: mailto:security@example.com\nExpires: 2027-12-31T00:00:00.000Z",
+        "evidenceText": "المسارين (/.well-known/security.txt و/security.txt) رجعوا من غير ملف صالح."
+      },
+      {
+        "id": "url-securitytxt-no-contact",
+        "title": "security.txt من غير Contact",
+        "severity": "low",
+        "confidence": "confirmed",
+        "category": "quality",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "ملف security.txt مفيهوش Contact",
+        "why": "المعيار بيقول Contact إلزامي؛ من غيره الملف مش بيوصل حد لحد.",
+        "fix": "ضيف Contact: مع إيميل أو لينك فورم آمن.",
+        "evidenceText": "محتوى الملف زي ما هو رجع."
+      },
+      {
+        "id": "url-robots-discloses",
+        "title": "robots.txt بيكشف مسارات حساسة",
+        "severity": "low",
+        "confidence": "likely",
+        "category": "security",
+        "note": true,
+        "owasp": "A05:2021 Security Misconfiguration",
+        "asvs": "",
+        "problem": "robots.txt فيه مسارات إدارية أو حساسة",
+        "why": "robots.txt ملف عام بالطبيعة، وأي مسار بتقوله فيه أي حد بيقراه. الإخفاء مش حماية، بس ده بيدل حد على أماكن يجرّبها.",
+        "fix": "شيل المسارات الحساسة من robots.txt، واحميها بتحقق حقيقي (صلاحيات/تسجيل دخول) أو امنع الوصول ليها من السيرفر.",
+        "evidenceText": "سطور Disallow اللي رجعت من ملف robots.txt."
+      }
+    ]
+  }
+}
