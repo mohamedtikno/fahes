@@ -2,7 +2,7 @@
    الهدف: الصفحة والفحص الساكن يشتغلوا أوفلاين. /api/ دايمًا من الشبكة،
    لأن مراجعة الـ AI وفحص الرابط محتاجين سيرفر. */
 
-const CACHE = "fahes-shell-v1.7";
+const CACHE = "fahes-shell-v1.8";
 const SHELL = [
   "./",
   "index.html",

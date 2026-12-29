@@ -1829,13 +1829,45 @@ test("الواجهة: تبويب APK موجود ومربوط + الإصدار م
     assert.ok(app.indexOf(frag) !== -1, "ناقص في app.js: " + frag);
   });
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.indexOf("fahes-shell-v1.7") !== -1);
+  assert.ok(sw.indexOf("fahes-shell-v1.8") !== -1);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
-  assert.strictEqual(manifest.version, "1.7");
+  assert.strictEqual(manifest.version, "1.8");
   assert.ok(manifest.description.indexOf("APK") !== -1);
-  assert.strictEqual(rules.meta.version, "2026.12.7");
-  assert.strictEqual(rules.meta.updatedAt, "2026-12-28");
+  assert.strictEqual(rules.meta.version, "2026.12.8");
+  assert.strictEqual(rules.meta.updatedAt, "2026-12-29");
   assert.ok(rules.meta.apk && rules.meta.apk.checks.length >= 10);
+});
+
+/* ===================== v1.8: أدوات الاختبارات وCI ===================== */
+
+test("v1.8: مشروع من غير أدوات اختبار وCI بيطلع التنبيهات", () => {
+  const files = [
+    { path: "src/a.js", content: "export function add(a,b){return a+b}\n" },
+    { path: "src/b.js", content: "export const x = 1;\n" }
+  ];
+  const list = C.localScan(files).issues.map((i) => i.rule);
+  assert.ok(list.indexOf("project-test-runner") !== -1, "test-runner missing not raised");
+  assert.ok(list.indexOf("project-e2e-tests") !== -1, "e2e missing not raised");
+  assert.ok(list.indexOf("project-ci-tests") !== -1, "ci missing not raised");
+});
+
+test("v1.8: مشروع فيه Jest وCypress وGitHub Actions مافيهوش التنبيهات", () => {
+  const files = [
+    { path: "package.json", content: '{"devDependencies":{"jest":"^29.0.0","cypress":"^13.0.0"},"scripts":{"test":"jest"}}' },
+    { path: "src/a.js", content: "export const x = 1;\n" },
+    { path: "src/a.test.js", content: "test('x', () => {});\n" },
+    { path: ".github/workflows/test.yml", content: "name: CI\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n" }
+  ];
+  const list = C.localScan(files).issues.map((i) => i.rule);
+  assert.ok(list.indexOf("project-test-runner") === -1, "test-runner false alarm");
+  assert.ok(list.indexOf("project-e2e-tests") === -1, "e2e false alarm");
+  assert.ok(list.indexOf("project-ci-tests") === -1, "ci false alarm");
+});
+
+test("v1.8: ملف واحد مقتطف مايطلعش تنبيهات المشروع", () => {
+  const list = C.localScan([{ path: "snippet.js", content: "function f(){return 1}\n" }]).issues.map((i) => i.rule);
+  assert.ok(list.indexOf("project-test-runner") === -1);
+  assert.ok(list.indexOf("project-ci-tests") === -1);
 });
 
 /* ------------------------------ التشغيل ------------------------------ */

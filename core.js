@@ -651,6 +651,7 @@
         rule.triggerRe = (r.trigger || []).map(function (p) { return new RegExp(p, p.indexOf("(?") === 0 ? "" : "i"); });
         rule.unlessRe = (r.unless || []).map(function (p) { return new RegExp(p, "i"); });
         rule.extra = r.extraPatterns || [];
+        rule.patternsRe = (r.patterns || []).map(function (p) { return new RegExp(p, "i"); });
         return rule;
       }),
       url: json.urlRules || {},
@@ -1235,6 +1236,23 @@
           var pathRe = new RegExp(rule.pathPattern, "i");
           var found = files.some(function (f) { return pathRe.test(f.path); });
           if (found) return;
+          out.push(makeIssue(rule, "(المشروع)", {
+            line: 0, problem: rule.problem, why: rule.why, fix: rule.fix,
+            evidence: { line: 0, snippet: "", reason: rule.evidenceText || "القاعدة على مستوى المشروع، ومفيش استثناء متطبق." }
+          }));
+          return;
+        }
+
+        if (rule.mode === "no-content-matching") {
+          /* المشروع كله (مسارات + محتوى) لازم يطابق واحد من الأنماط، وإلا التنبيه */
+          var blob = files.map(function (f) {
+            return f.path + "\n" + nz(f.content != null ? f.content : f.current);
+          }).join("\n");
+          var matched = false;
+          for (var pi = 0; pi < (rule.patternsRe || []).length && !matched; pi++) {
+            if (rule.patternsRe[pi].test(blob)) matched = true;
+          }
+          if (matched) return;
           out.push(makeIssue(rule, "(المشروع)", {
             line: 0, problem: rule.problem, why: rule.why, fix: rule.fix,
             evidence: { line: 0, snippet: "", reason: rule.evidenceText || "القاعدة على مستوى المشروع، ومفيش استثناء متطبق." }

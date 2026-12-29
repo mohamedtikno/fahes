@@ -1,8 +1,8 @@
 {
   "meta": {
     "name": "قائمة فحوصات فاحص",
-    "version": "2026.12.7",
-    "updatedAt": "2026-12-28",
+    "version": "2026.12.8",
+    "updatedAt": "2026-12-29",
     "language": "ar",
     "standards": [
       {
@@ -65,11 +65,23 @@
         "playMinTargetSdk": 36
       },
       "checks": [
-        "apk-debuggable", "apk-allowbackup", "apk-cleartext", "apk-cleartext-old-sdk",
-        "apk-target-sdk", "apk-testonly", "apk-test-artifacts",
-        "apk-exported-activity", "apk-exported-service", "apk-exported-receiver", "apk-exported-provider",
-        "apk-dangerous-permission", "apk-special-permission",
-        "apk-unsigned", "apk-signature-v1-only", "apk-signature-unknown", "apk-signature-malformed",
+        "apk-debuggable",
+        "apk-allowbackup",
+        "apk-cleartext",
+        "apk-cleartext-old-sdk",
+        "apk-target-sdk",
+        "apk-testonly",
+        "apk-test-artifacts",
+        "apk-exported-activity",
+        "apk-exported-service",
+        "apk-exported-receiver",
+        "apk-exported-provider",
+        "apk-dangerous-permission",
+        "apk-special-permission",
+        "apk-unsigned",
+        "apk-signature-v1-only",
+        "apk-signature-unknown",
+        "apk-signature-malformed",
         "apk-manifest-unreadable"
       ],
       "certificate": "فاحص بيكشف وجود توقيع v1 و APK Signing Block (v2/v3) وبصمة SHA-256 بس؛ أي حكم عن صحة الشهادة أو هوية الموقّع «محتاج مراجعة».",
@@ -919,6 +931,79 @@
       "fix": "حط middleware تحقق قبل المسارات المحمية، واتأكد إن كل مسار بياخد resource بيتحقق إنه بتاع المستخدم الحالي (ownership check) مش بس إنه داخل.",
       "confidence": "likely",
       "evidenceText": "فيه مسارات بتقرا أو تكتب بيانات، ومفيش أي تحقق صلاحيات ظاهر في أي ملف في المشروع."
+    },
+    {
+      "id": "project-test-runner",
+      "title": "أداة اختبارات",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "V15 (Secure Coding and Architecture)",
+      "mode": "no-content-matching",
+      "patterns": [
+        "\\bjest\\b",
+        "\\bvitest\\b",
+        "\\bmocha\\b",
+        "\\bcypress\\b",
+        "\\bplaywright\\b",
+        "webdriverio|@wdio",
+        "\\bappium\\b",
+        "flutter_test",
+        "integration_test",
+        "node:test",
+        "jasmine"
+      ],
+      "problem": "مفيش أداة اختبارات آلية في المشروع (زي Jest أو Vitest أو Cypress أو Playwright أو Appium)",
+      "why": "من غير أداة اختبارات (Unit/Integration) أي تعديل ممكن يكسر حاجة من غير ما حد ياخد باله، ومفيش طريقة تلقائية تتأكد إن الإصلاحات شغالة.",
+      "fix": "ضيف أداة مناسبة للمشروع: Jest أو Vitest لـ JS/TS، flutter_test مع integration_test لـ Flutter، Cypress أو Playwright للويب، Appium للموبايل. ابدأ باختبار واحد لأهم مسار.",
+      "requiresProject": true,
+      "confidence": "likely",
+      "evidenceText": "مفيش أي أثر لأداة اختبارات في ملفات المشروع (إعدادات أو اعتماديات)."
+    },
+    {
+      "id": "project-e2e-tests",
+      "title": "اختبارات E2E",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "V15 (Secure Coding and Architecture)",
+      "mode": "no-content-matching",
+      "patterns": [
+        "\\bcypress\\b",
+        "\\bplaywright\\b",
+        "\\bappium\\b",
+        "integration_test",
+        "webdriverio|@wdio"
+      ],
+      "problem": "مفيش اختبارات E2E / تكامل على واجهة حقيقية",
+      "why": "اختبارات الوحدة بتغطي الدوال، لكن مسار المستخدم الكامل (دخول → استخدام → حفظ) هو اللي بيكشف مشاكل التكامل بين الشاشات والخدمة.",
+      "fix": "اكتب اختبار E2E واحد لأهم مسار: Cypress أو Playwright للويب، integration_test لـ Flutter، Appium للموبايل. شغّله على محاكي وعلى جهاز حقيقي بمقاسات مختلفة.",
+      "requiresProject": true,
+      "confidence": "likely",
+      "evidenceText": "مفيش أي أثر لأداة E2E في ملفات المشروع."
+    },
+    {
+      "id": "project-ci-tests",
+      "title": "CI للاختبارات",
+      "category": "quality",
+      "severity": "low",
+      "owasp": "A04:2021 Insecure Design",
+      "asvs": "V15 (Secure Coding and Architecture)",
+      "mode": "no-content-matching",
+      "patterns": [
+        "\\.github/workflows/",
+        "gitlab-ci",
+        "\\.circleci",
+        "azure-pipelines",
+        "Jenkinsfile",
+        "bitbucket-pipelines"
+      ],
+      "problem": "مفيش CI بيشغّل الاختبارات تلقائيًا (GitHub Actions أو غيره)",
+      "why": "لو الاختبارات بتتشغّل باليد بس، مش هتتشغّل. CI بيشغّلها مع كل تعديل ويمنع دمج كود مكسور.",
+      "fix": "ضيف GitHub Actions workflow بسيط (checkout → setup → install → test) على كل push وpull request.",
+      "requiresProject": true,
+      "confidence": "likely",
+      "evidenceText": "مفيش أي ملف إعداد CI في المشروع."
     }
   ],
   "urlRules": {
