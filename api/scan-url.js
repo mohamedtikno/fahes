@@ -159,7 +159,7 @@ function aiPrompt(url, snippets) {
     "",
     snippets.map((s) => "--- " + s.label + " ---\n" + s.code).join("\n\n"),
     "",
-    "رجّع JSON array فيه: file (اسم الـ script أو اللينك), line, severity, category, rule (id من القائمة أو \"ai\"), problem, why, fix. أقصى 8 مشاكل. لو مفيش، []"
+    "رجّع JSON array فيه: file (اسم الـ script أو اللينك), line, severity, category, rule (id من القائمة أو \"ai\"), problem, why, fix. أقصى 8 مشاكل. لو مفيش، []."
   ].join("\n");
 }
 
