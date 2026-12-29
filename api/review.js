@@ -118,7 +118,7 @@ function userPrompt(file, context, chars, isProject) {
 module.exports = async function handler(req, res) {
   const _aiIp = require("./_ratelimit").ipFromReq(req);
   if (req.method !== "POST") {
-    res.status(405).json({ error: "الطريقة دي مك مسموحة" });
+    res.status(405).json({ error: "الطريقة دي مش مسموحة" });
     return;
   }
 
