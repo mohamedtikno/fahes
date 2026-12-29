@@ -17,7 +17,7 @@ function parseTarget(raw) {
   if (!s) throw new Error("مفيش رابط");
   if (!/^https?:\/\//i.test(s)) s = "https://" + s;
   let u;
-  try { u = new URL(s); } catch (e) { throw new Error("الرابط���� مش صالح") }
+  try { u = new URL(s); } catch (e) { throw new Error("الرابط مش صالح"); }
   if (!/^https?:$/.test(u.protocol)) throw new Error("الرابط لازم يبدأ بـ http أو https");
   if (u.username || u.password) throw new Error("الرابط فيه بيانات دخول، شيلها وجرّب تاني");
   if (PRIVATE_HOST.test(u.hostname)) throw new Error("الأداة بتفحص مواقع عامة بس (العناوين الداخلية مقفولة)");
@@ -113,14 +113,14 @@ function explainFailure(page) {
     if (msg === "too_many_redirects") return { status: 400, error: "الموقع بيعمل تحويلات كتير (أكتر من 4)، فمش ممكن نكمّل.", code: "too_many_redirects" };
     if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(msg)) return { status: 502, error: "الدومين مش متحل (DNS). اتأكد من اسم الموقع.", code: "dns" };
     if (/CERT|SSL|TLS/i.test(msg)) return { status: 502, error: "شهادة HTTPS مش مقبولة، فمش ممكن الفحص بأمان.", code: "tls" };
-    if (/ECONNREFUSED/i.test(msg)) return { status: 502, error: "السيرٱر رفض الاتصال (مفيش خدمة على البورت ده).", code: "refused" };
+    if (/ECONNREFUSED/i.test(msg)) return { status: 502, error: "السيرفر رفض الاتصال (مفيش خدمة على البورت ده).", code: "refused" };
     return { status: 502, error: "مش قادٱ أوص՘ للموقع من هنا.", code: "unreachable" };
   }
   const s = page.status;
   if (s === 401 || s === 403) return { status: 403, error: "الموقع رفض الزيارة (HTTP " + s + "). غالبًا فيه حماية بتمنع الفحص الآلي، أو الصفحة محتاجة تسجيل دخول.", code: "blocked" };
   if (s === 404) return { status: 404, error: "الصفحة مش موجودة (404). اتأكد من الرابط.", code: "notfound" };
-  if (s === 429) return { status: 429, error: "الموقع بيحدد عدد الزيارات (429). جرّبب بۤد شوية.", code: "ratelimit" };
-  if (s >= 500) return { status: 502, error: "السيردر رجّر خطأ ( HTTP " + s + "). غالبًا المشكلة في الموقع نفسه.", code: "server" };
+  if (s === 429) return { status: 429, error: "الموقع بيحدد عدد الزيارات (429). جرّب بعد شوية.", code: "ratelimit" };
+  if (s >= 500) return { status: 502, error: "السيرفر رجّع خطأ (HTTP " + s + "). غالبًا المشكلة في الموقع نفسه.", code: "server" };
   return null;
 }
 
@@ -149,7 +149,7 @@ function scriptsOf(html, finalUrl) {
 function aiPrompt(url, snippets) {
   return [
     "الصفحة: " + url,
-    "دول أكواد JavaScript ظاهرة للعامة على الصفحة. راج�9ها أمنيًا بس.",
+    "دول أكواد JavaScript ظاهرة للعامة على الصفحة. راجعها أمنيًا بس.",
     "",
     "المطلوب: مشاكل أمنية حقيقية في الكود ده: XSS (innerHTML, document.write, insertAdjacentHTML, eval), حقن, مفاتيح أو توكنات مكشوفة, تخزين توكن في localStorage, طلبات على http, تعطيل تحقق TLS, CORS مفتوح.",
     "لو الكود مينيفايد أو محتواه مش مفهوم، متخترعش مشاكل.",
@@ -196,7 +196,7 @@ function normalizeAiIssues(list, url) {
 /* ملفات ومناطق عامة بتتقرا GET بس: security.txt، robots.txt، ومسار عشوائي
    لاختبار صفحة 404. مفيش payload ولا محاولة استغلال ولا مسح مسارات:
    المسار العشوائي واحد، واسمه فيه "not-found" عشان يبان في السجلات إنه فحص.
-   الأربع طلبات بتاتببرآت مع بعس عشان الوقت الكلي يفضل ثواني مцن فقايض. */
+   الأربع طلبات بتاتببرتء مع بعس عشان الوقت الكلي يفضل ثواني منن فقايض. */
 async function scanHttpExtras(finalUrl, html) {
   const out = { securityTxt: null, robots: null, notFound: null, traces: [], pageUrl: finalUrl };
   let base;
@@ -280,7 +280,7 @@ module.exports = async function handler(req, res) {
   body = body || {};
 
   if (body.consent !== true) {
-    return fail(res, 400, "لازم تأكد إن الموقع بتاعك أو عنُك تصريح بفحصه قبل ما نبدأا.", "no_consent");
+    return fail(res, 400, "لازم تأكد إن الموقع بتاعك أو عندك تصريح بفحصه قبل ما نبدأ.", "no_consent");
   }
 
   let target;
@@ -298,8 +298,8 @@ module.exports = async function handler(req, res) {
   const html = page.ok ? page.text : "";
   const isHtml = /text\/html|application\/xhtml/i.test(String(page.headers["content-type"] || ""));
 
-  /* فحص الناطق بيتشغۧل بالتوازي مع الباق: DNS + شهادة TLS + تسجيل النطاق +
-     البريد + بلد الـIP. كل حاجة فيه قراءة عامة، وأيص�Ņ مش قغدٲ يقترе۶ بيرجع
+  /* فحص النطاق بيتشغّل بالتوازي مع الباقي: DNS + شهادة TLS + تسجيل النطاق +
+     البريد + بلد الـIP. كل حاجة ميه قراءة عامة، وأي جزء مش قادر يتقرا بيرجع
      «مش قادٱ أتحقق» مش خطأ للطلب كله. */
   let host = "";
   try { host = new URL(finalUrl).hostname; } catch (e) { host = ""; }
@@ -308,7 +308,7 @@ module.exports = async function handler(req, res) {
       .catch(function () { return null; })
     : Promise.resolve(null);
 
-  // فЭص الملفاتиاتغد
+  // فحص الملفاتиاتغد
   const pathRules = (rules.urlRules && rules.urlRules.paths) || [];
   const pathProbes = await Promise.all(pathRules.map(async (rule) => {
     let abs;
@@ -377,11 +377,11 @@ module.exports = async function handler(req, res) {
 
   const totalJs = snippets.reduce((n, s) => n + s.code.trim().length, 0);
   if (!wantAi) {
-    // مش مقفبووة
+    // مقفولة افتراضيًا: مفيش أي حاجة بتتبعت للموديل غير بموافقة صريحة
   } else if (snippets.length && totalJs > 50) {
     try {
       const out = await generate({
-        system: "أنت «فاحص»", مؘ�اجعع�r�ان ويب. وترد JSON array بس. مصلوع تخترع نتائج.",
+        system: "أنت «فاحص»، مراجع أمان ويب. بترد JSON array بس. ممنوع تخترع نتائج.",
         prompt: aiPrompt(finalUrl, snippets),
         ip: _aiIp,
         json: true,
@@ -453,5 +453,6 @@ module.exports = async function handler(req, res) {
   });
 };
 
-function scanHttpExtras () {}
+/* مصدّر للاختبارات: قراءة الملفات العامة على سيرفر محلي، من غير ما تعدي حماية SSRF
+   اللي بتحمي فحص الروابط الحقيقية. */
 module.exports.scanHttpExtras = scanHttpExtras;
