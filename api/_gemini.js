@@ -2,6 +2,7 @@
 // كل خطأ هنا بيطلع بكود عربي مفهوم (شوف _aiErrors.js)، مش بنص إنجليزي خام.
 
 const { describe, codeFromStatus, line } = require("./_aiErrors");
+const rl = require("./_ratelimit");
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
@@ -15,6 +16,15 @@ function err(code) {
 async function generate(opts) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw err("no_key");
+
+  if (opts && opts.ip) {
+    const gate = rl.allow(String(opts.ip));
+    if (!gate.ok) {
+      const e = new Error("عدد الفحوصات بالذكاء الاصطناعي اتعدّى الحد. جرّب تاني بعد " + gate.retryInMin + " دقيقة.");
+      e.code = "ai_ratelimit";
+      throw e;
+    }
+  }
 
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
     encodeURIComponent(MODEL) + ":generateContent?key=" + encodeURIComponent(key);
