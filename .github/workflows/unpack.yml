@@ -2,7 +2,8 @@ name: unpack-fahes
 
 on:
   push:
-  workflow_dispatch:
+    paths:
+      - "*.zip"
 
 permissions:
   contents: write
@@ -12,18 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and unpack fahes v1.7
+      - name: Unzip fahes zip into repo root
         run: |
           set -e
-          rm -rf /tmp/x
-          if [ ! -f fahes-v7.zip ]; then
-            curl -fL --retry 3 -o fahes-v7.zip "[[file-download-link-WGLZ]]"
-          fi
-          unzip -o -q fahes-v7.zip -d /tmp/x
-          cp -r /tmp/x/fahes/. .
-          rm -f fahes-v7.zip
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
+          z=$(ls *.zip | head -1)
+          echo "zip: $z"
+          rm -rf /tmp/x && mkdir -p /tmp/x
+          unzip -q "$z" -d /tmp/x
+          root=/tmp/x
+          n=$(ls /tmp/x | wc -l)
+          if [ "$n" -eq 1 ] && [ -d "/tmp/x/$(ls /tmp/x)" ]; then root="/tmp/x/$(ls /tmp/x)"; fi
+          rsync -a --exclude tmp --exclude '.git' "$root"/ ./
+          rm -f "$z"
+          rm -rf tmp
+      - name: Commit
+        run: |
+          git config user.name "fahes-bot"
+          git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "fahes v1.7 files" || echo "nothing changed"
-          git push || echo "push skipped"
+          git commit -m "fahes unpacked files" || echo "nothing to commit"
+          git push
