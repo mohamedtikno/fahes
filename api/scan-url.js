@@ -84,7 +84,7 @@ async function fetchOnce(url, opts) {
   }
 }
 
-// بيتبع التحويلات بنفسه ويتأكد إن كل خطوة على موقع ٹام (حماية من SSRF)
+// بيتبع التحويلات بنفسه ويتأكد إن كل خطوة على موقع عام (حماية من SSRF)
 async function fetchPage(url, opts) {
   let current = url;
   for (let hop = 0; hop < 4; hop++) {
@@ -107,14 +107,14 @@ async function fetchPage(url, opts) {
 
 function explainFailure(page) {
   if (!page.ok) {
-    if (page.timeout) return { status: 504, error: "الموقع ما ردّش في 12 ثانية. ممكن يكون بطية أو بيحجب الزيارات الآلية.", code: "timeout" };
+    if (page.timeout) return { status: 504, error: "الموقع ما ردّش في 12 ثانية. ممكن يكون بطيء أو بيحجب الزيارات الآلية.", code: "timeout" };
     const msg = String(page.error || "");
     if (msg === "redirect_blocked") return { status: 400, error: "الموقع بيحوّل على عنوان داخلي أو بروتوكول تاني، والاتصال اتمنع.", code: "redirect_blocked" };
     if (msg === "too_many_redirects") return { status: 400, error: "الموقع بيعمل تحويلات كتير (أكتر من 4)، فمش ممكن نكمّل.", code: "too_many_redirects" };
     if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(msg)) return { status: 502, error: "الدومين مش متحل (DNS). اتأكد من اسم الموقع.", code: "dns" };
     if (/CERT|SSL|TLS/i.test(msg)) return { status: 502, error: "شهادة HTTPS مش مقبولة، فمش ممكن الفحص بأمان.", code: "tls" };
     if (/ECONNREFUSED/i.test(msg)) return { status: 502, error: "السيرفر رفض الاتصال (مفيش خدمة على البورت ده).", code: "refused" };
-    return { status: 502, error: "مش قادٱ أوص՘ للموقع من هنا.", code: "unreachable" };
+    return { status: 502, error: "مش قادر أوصل للموقع من هنا.", code: "unreachable" };
   }
   const s = page.status;
   if (s === 401 || s === 403) return { status: 403, error: "الموقع رفض الزيارة (HTTP " + s + "). غالبًا فيه حماية بتمنع الفحص الآلي، أو الصفحة محتاجة تسجيل دخول.", code: "blocked" };
@@ -159,7 +159,7 @@ function aiPrompt(url, snippets) {
     "",
     snippets.map((s) => "--- " + s.label + " ---\n" + s.code).join("\n\n"),
     "",
-    "رجّع JSON array فيه: file (اسم الـ script أو اللينك), line, severity, category, rule (id من القائمة أو \"ai\"), problem, why, fix. أقصى 8 مشاكل. لو مفيش، []."
+    "رجّع JSON array فيه: file (اسم الـ script أو اللينك), line, severity, category, rule (id من القائمة أو \"ai\"), problem, why, fix. أقصى 8 مشاكل. لو مفيش، []"
   ].join("\n");
 }
 
@@ -196,11 +196,11 @@ function normalizeAiIssues(list, url) {
 /* ملفات ومناطق عامة بتتقرا GET بس: security.txt، robots.txt، ومسار عشوائي
    لاختبار صفحة 404. مفيش payload ولا محاولة استغلال ولا مسح مسارات:
    المسار العشوائي واحد، واسمه فيه "not-found" عشان يبان في السجلات إنه فحص.
-   الأربع طلبات بتاتببرتء مع بعس عشان الوقت الكلي يفضل ثواني منن فقايض. */
+   الأربع طلبات بتتبعت مع بعض عشان الوقت الكلي يفضل ثواني مش دقايق. */
 async function scanHttpExtras(finalUrl, html) {
   const out = { securityTxt: null, robots: null, notFound: null, traces: [], pageUrl: finalUrl };
   let base;
-  try { base = new URL finalUrl); } catch (e) { return out; }
+  try { base = new URL(finalUrl); } catch (e) { return out; }
 
   const secPaths = ["/.well-known/security.txt", "/security.txt"].map(function (p) { return base.origin + p; });
   const robotsUrl = base.origin + "/robots.txt";
@@ -218,12 +218,12 @@ async function scanHttpExtras(finalUrl, html) {
       .catch(function () { return { ok: false, status: 0, text: "" }; })
   ]);
 
-  // security.txt (RFC 9116): أول ملف صالم من المصارين
+  // security.txt (RFC 9116): أول ملف صالح من المسارين
   secResults.forEach(function (item) {
     if (out.securityTxt && out.securityTxt.found) return;
     const r = item.r || {};
     const body = r.ok && r.status === 200 ? String(r.text || "") : "";
-    const looksHtml = /<\s*(?:d|head|body)\b/i.test(body);
+    const looksHtml = /<\s*(?:!doctype|html|head|body)\b/i.test(body);
     const parsed = body && !looksHtml ? parseSecurityTxt(body) : null;
     const isFile = !!parsed && (parsed.present || /^\s*#/m.test(body)) && body.trim().length > 0;
     if (isFile) {
@@ -240,7 +240,7 @@ async function scanHttpExtras(finalUrl, html) {
     out.robots = { url: robotsUrl, status: rr.ok ? rr.status : 0, present: false, disallow: [], sensitive: [], sitemaps: [] };
   }
 
-  // مسار عشوائي واحدЮ�׫ لاختبار صفحة 404 (مش نسة مسارات)
+  // مسار عشوائي واحد لاختبار صفحة 404 (مش مسح مسارات)
   if (pr.ok) {
     const body = String(pr.text || "");
     const norm = function (s) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, 600); };
@@ -260,7 +260,7 @@ async function scanHttpExtras(finalUrl, html) {
     out.notFound = { url: probe, status: 0, bytes: 0, sameAsHome: false, soft: false, looksLikeSpa: false, generic: false, traces: [] };
   }
 
-  // أثر أخطاء Yكشوف في الصفحة نفسها أو في صفحة 404
+  // أثر أخطاء مكشوف في الصفحة نفسها أو في صفحة 404
   out.traces = findTraces(html).map(function (t) { return Object.assign({ where: finalUrl }, t); });
   (out.notFound.traces || []).forEach(function (t) {
     if (out.traces.length < 3) out.traces.push(t);
@@ -299,8 +299,8 @@ module.exports = async function handler(req, res) {
   const isHtml = /text\/html|application\/xhtml/i.test(String(page.headers["content-type"] || ""));
 
   /* فحص النطاق بيتشغّل بالتوازي مع الباقي: DNS + شهادة TLS + تسجيل النطاق +
-     البريد + بلد الـIP. كل حاجة ميه قراءة عامة، وأي جزء مش قادر يتقرا بيرجع
-     «مش قادٱ أتحقق» مش خطأ للطلب كله. */
+     البريد + بلد الـIP. كل حاجة فيه قراءة عامة، وأي جزء مش قادر يتقرا بيرجع
+     «مش قادر أتحقق» مش خطأ للطلب كله. */
   let host = "";
   try { host = new URL(finalUrl).hostname; } catch (e) { host = ""; }
   const domainJob = host
@@ -308,7 +308,7 @@ module.exports = async function handler(req, res) {
       .catch(function () { return null; })
     : Promise.resolve(null);
 
-  // فحص الملفاتиاتغد
+  // فحص الملفات الحساسة
   const pathRules = (rules.urlRules && rules.urlRules.paths) || [];
   const pathProbes = await Promise.all(pathRules.map(async (rule) => {
     let abs;
@@ -328,7 +328,7 @@ module.exports = async function handler(req, res) {
     httpProbe = { status: page.status, location: "" };
   }
 
-  // source maps + الملهمЧت العامة الزايدة (security.txt، robots، 404)
+  // source maps + الملفات العامة الزايدة (security.txt، robots، 404)
   const scripts = scriptsOf(html, finalUrl);
   const mapProbes = [];
   for (const src of scripts.external.slice(0, 5)) {
@@ -351,18 +351,18 @@ module.exports = async function handler(req, res) {
   });
 
   /* نطاق الموقع: DNS/DNSSEC/CAA/TLS/WHOIS/SPF/DMARC/DKIM + الحاجات العامة
-     اللي اتقرأت فوق. كل قاعدة بتاطة «مراجعة» لو الدليل مش قاطع. */
+     اللي اتقرأت فوق. كل قاعدة بتطلع «مراجعة» لو الدليل مش قاطع. */
   let domainOut = null;
   if (domainData) {
     try {
       domainOut = analyzeDomain(domainData, Object.assign({}, httpExtras, { pageUrl: finalUrl }));
       analyzed.issues = analyzed.issues.concat(domainOut.issues || []);
     } catch (e) {
-      domainOut = { issues: [], info: { unknown: [{ what: "فحص النطاق", reason: "التحليل وقإ قبل ما يكمل" }] } };
+      domainOut = { issues: [], info: { unknown: [{ what: "فحص النطاق", reason: "التحليل وقف قبل ما يكمل" }] } };
     }
   }
 
-  // مراجعة الؠ JS الظاهر بالـ AI: بتشتغل بس لما المستخدم يفعّلها صراحةً (body.ai === true)
+  // مراجعة الـ JS الظاهر بالـ AI: بتشتغل بس لما المستخدم يفعّلها صراحةً (body.ai === true)
   const wantAi = body.ai === true;
   const ai = { status: wantAi ? "skipped" : "off", error: null, next: null, count: 0, model: null };
   const snippets = scripts.inline.slice(0, 3);
