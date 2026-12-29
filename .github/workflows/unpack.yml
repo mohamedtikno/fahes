@@ -4,6 +4,11 @@ on:
   push:
     paths:
       - "*.zip"
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        description: "Direct zip URL (or Google Drive file id with gdrive: prefix)"
+        required: true
 
 permissions:
   contents: write
@@ -13,6 +18,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch zip from URL
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ZIP_URL: ${{ inputs.zip_url }}
+        run: |
+          set -e
+          case "$ZIP_URL" in
+            gdrive:*)
+              id="${ZIP_URL#gdrive:}"
+              pip install --quiet gdown
+              gdown "$id" -O fahes-deploy.zip
+              ;;
+            *)
+              curl -fL --retry 3 -A "Mozilla/5.0" "$ZIP_URL" -o fahes-deploy.zip
+              ;;
+          esac
+          ls -la fahes-deploy.zip
+          unzip -tq fahes-deploy.zip >/dev/null
       - name: Unzip fahes zip into repo root
         run: |
           set -e
@@ -23,7 +46,7 @@ jobs:
           root=/tmp/x
           n=$(ls /tmp/x | wc -l)
           if [ "$n" -eq 1 ] && [ -d "/tmp/x/$(ls /tmp/x)" ]; then root="/tmp/x/$(ls /tmp/x)"; fi
-          rsync -a --exclude tmp --exclude '.git' "$root"/ ./
+          rsync -a --exclude tmp --exclude '.git' --exclude '.github' "$root"/ ./
           rm -f "$z"
           rm -rf tmp
       - name: Commit
@@ -31,5 +54,5 @@ jobs:
           git config user.name "fahes-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "fahes unpacked files" || echo "nothing to commit"
+          git commit -m "fahes v1.8 files (unpacked)" || echo "nothing to commit"
           git push
